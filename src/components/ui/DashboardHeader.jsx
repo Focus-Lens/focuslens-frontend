@@ -21,12 +21,13 @@ import {
   getActiveParentChildId,
   getCachedParentChildren,
   cacheParentChildren,
+  loadParentChildren,
   isConnectedParentChild,
   isPausedParentChild,
   isPendingParentChild,
   setActiveParentChild,
 } from "../../services/parentChildrenCache";
-import { useChildSetupImage } from "../../services/childSetupImage";
+import { useChildSetupImage, useStudentProfileImage } from "../../services/childSetupImage";
 import { getStudentDisplayName } from "../../services/studentDisplayName";
 import { api } from "../../services/api";
 import { readActiveSubscription } from "../../data/subscriptionPlans";
@@ -47,12 +48,15 @@ export default function DashboardHeader({ activePage = "overview", previewData =
   const [childrenMenuOpen, setChildrenMenuOpen] = useState(() => Boolean(previewData?.childrenError));
   const [activeChildId, setActiveChildId] = useState(getActiveParentChildId);
   const [switchingChildId, setSwitchingChildId] = useState("");
+  const [childSwitchError, setChildSwitchError] = useState("");
   const [cachedChildren, setCachedChildren] = useState(() => getCachedParentChildren() || []);
   const hasPreviewData = Boolean(previewData);
   const [childrenRequestPending, setChildrenRequestPending] = useState(() => !hasPreviewData && getCachedParentChildren() === null);
   const [childrenLoading, setChildrenLoading] = useState(false);
   const [childrenLoadError, setChildrenLoadError] = useState(() => Boolean(previewData?.childrenError));
   const [childrenRetryToken, setChildrenRetryToken] = useState(0);
+  const [billingOverview, setBillingOverview] = useState(null);
+  const [billingRequestPending, setBillingRequestPending] = useState(!hasPreviewData);
 
   useEffect(() => {
     let active = true;
@@ -68,14 +72,14 @@ export default function DashboardHeader({ activePage = "overview", previewData =
     return () => { active = false; };
   }, [user?.userId, user?.id]);
   useEffect(() => {
-    if (hasPreviewData || getCachedParentChildren() !== null) return undefined;
+    if (hasPreviewData) return undefined;
 
     let active = true;
     const loadingTimer = window.setTimeout(() => {
       if (active) setChildrenLoading(true);
     }, 300);
-    api("/api/parents/overview/children")
-      .then((nextChildren) => {
+    loadParentChildren()
+      .then(({ children: nextChildren }) => {
         if (!active) return;
         const normalizedChildren = Array.isArray(nextChildren) ? nextChildren : [];
         cacheParentChildren(normalizedChildren);
@@ -98,6 +102,16 @@ export default function DashboardHeader({ activePage = "overview", previewData =
       window.clearTimeout(loadingTimer);
     };
   }, [user?.userId, user?.id, hasPreviewData, childrenRetryToken]);
+
+  useEffect(() => {
+    if (hasPreviewData) return undefined;
+    let active = true;
+    api("/api/payments/billing")
+      .then((overview) => { if (active) setBillingOverview(overview); })
+      .catch(() => { if (active) setBillingOverview(null); })
+      .finally(() => { if (active) setBillingRequestPending(false); });
+    return () => { active = false; };
+  }, [user?.userId, user?.id, hasPreviewData]);
 
   useEffect(() => {
     const syncActiveChild = () => setActiveChildId(getActiveParentChildId());
@@ -133,9 +147,17 @@ export default function DashboardHeader({ activePage = "overview", previewData =
 
   // Only the server's children list (cached after it loads) is trusted, so a
   // cancelled invitation never flashes here.
-  const activeSubscription = readActiveSubscription(
+  const previewSubscription = readActiveSubscription(
     previewData?.subscription ? { subscription: previewData.subscription } : user,
   );
+  const billingPlan = String(billingOverview?.lastPayment?.plan || "").toLowerCase();
+  const activeSubscription = previewData
+    ? previewSubscription
+    : billingOverview
+      ? billingOverview.status !== "Free" && ["plus", "family"].includes(billingPlan)
+        ? { planId: billingPlan }
+        : null
+      : previewSubscription;
   const previewChildren = previewData?.children ||
     previewData?.subscription?.childUsage?.map((item) => ({
       ...item,
@@ -150,36 +172,49 @@ export default function DashboardHeader({ activePage = "overview", previewData =
   const selectorChildren = previewData?.previewOnly ? previewChildren : cachedChildren;
   const child = selectorChildren.find((item) =>
     isConnectedParentChild(item) && String(item.studentId) === activeChildId
-  ) || findConnectedChild(selectorChildren) || findPendingChild(selectorChildren) || previewData?.child;
+  ) || findConnectedChild(selectorChildren) ||
+    (selectorChildren.some(isConnectedParentChild) ? null : findPendingChild(selectorChildren)) ||
+    previewData?.child;
   const hasExplicitChildSelection = Boolean(
     activeChildId && child?.studentId && String(child.studentId) === activeChildId
   );
-  const switchingChild = selectorChildren.find((item) =>
-    item.studentId && String(item.studentId) === switchingChildId
-  );
-  const displayedChild = switchingChild || child;
+  const displayedChild = child;
   const childName = getStudentDisplayName(displayedChild, "Your children");
   const childImage = useChildSetupImage(displayedChild?.childSetupDraftId);
+  const studentImage = useStudentProfileImage(displayedChild?.studentId, displayedChild?.profileImageUrl);
+  const switchingChild = Boolean(switchingChildId);
   const displayUser = previewData?.parent || user;
   const connectedCount = selectorChildren.filter(isConnectedParentChild).length;
   const hasMultipleChildren = selectorChildren.length > 1;
-  const canOpenChildrenMenu = hasMultipleChildren || childrenRequestPending || childrenLoadError;
+  const canOpenChildrenMenu = hasMultipleChildren || childrenRequestPending || childrenLoadError || (!activeChildId && connectedCount > 0);
   const childSlotLimit = activeSubscription?.planId === "family" ? 3 : 1;
   const isFamilyPlan = activeSubscription?.planId === "family";
   const pendingInvitationCount = selectorChildren.filter(isPendingParentChild).length;
   const occupiedSlotCount = connectedCount + pendingInvitationCount;
   const familySlotsFull = occupiedSlotCount >= childSlotLimit;
 
-  function selectChild(selectedChild) {
+  async function selectChild(selectedChild) {
     if (!selectedChild?.studentId) return;
     if (String(selectedChild.studentId) === String(child?.studentId)) {
       setChildrenMenuOpen(false);
       return;
     }
     setSwitchingChildId(String(selectedChild.studentId));
-    setActiveParentChild(selectedChild.studentId);
-    setActiveChildId(String(selectedChild.studentId));
-    setChildrenMenuOpen(false);
+    setChildSwitchError("");
+    try {
+      const response = await api("/api/parents/me/active-child", {
+        method: "PUT",
+        body: { studentId: selectedChild.studentId },
+      });
+      if (!response?.activeChildId) throw new Error("The server did not confirm the selected child.");
+      setActiveParentChild(response.activeChildId);
+      setActiveChildId(String(response.activeChildId));
+      setChildrenMenuOpen(false);
+    } catch (error) {
+      setChildSwitchError(error.message || "We couldn’t switch children. Your current selection is unchanged.");
+    } finally {
+      setSwitchingChildId("");
+    }
   }
   const navItems = [
     {
@@ -280,8 +315,8 @@ export default function DashboardHeader({ activePage = "overview", previewData =
             }}
           >
             <span className="dashboard-user-avatar child-avatar">
-              {childImage
-                ? <img src={childImage} alt="" />
+              {studentImage || childImage
+                ? <img src={studentImage || childImage} alt="" />
                 : childName !== "Your children"
                   ? childName[0].toUpperCase()
                   : <Users size={16} strokeWidth={2.2} aria-label="No children yet" />}
@@ -358,6 +393,8 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                   </div>
                 ) : (
                 <div className="dashboard-children-list">
+                  {childSwitchError && <p className="dashboard-children-error" role="alert">{childSwitchError}</p>}
+                  {!activeChildId && selectorChildren.some(isConnectedParentChild) && <p className="dashboard-children-empty">Choose a child to view their dashboard.</p>}
                   {selectorChildren.length === 0 && (
                     <p className="dashboard-children-empty">No children connected yet.</p>
                   )}
@@ -379,7 +416,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                         key={itemId}
                         className={`dashboard-child-option${selected ? " selected" : ""}${!connected ? " unavailable" : ""}${paused ? " paused" : ""}${pending ? " pending" : ""}`}
                         aria-pressed={selected}
-                        disabled={!connected}
+                        disabled={!connected || Boolean(switchingChildId)}
                         onClick={() => connected && selectChild(item)}
                       >
                         <span className="dashboard-child-option-avatar" aria-hidden="true">{itemName[0]?.toUpperCase() || "C"}</span>
@@ -389,6 +426,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                         </span>
                         {selected
                           ? <Check className="dashboard-child-option-check" size={21} strokeWidth={2.2} aria-hidden="true" />
+                          : switchingChildId === itemId ? <span role="status">Saving…</span>
                           : !connected && <LockKeyhole className="dashboard-child-option-lock" size={18} strokeWidth={1.8} aria-hidden="true" />}
                       </button>
                     );
@@ -396,7 +434,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                 </div>
                 )}
 
-                {!childrenRequestPending && !childrenLoadError && <div className="dashboard-family-slots">
+                {!childrenRequestPending && !childrenLoadError && !billingRequestPending && <div className="dashboard-family-slots">
                   <p>
                     {occupiedSlotCount} of {childSlotLimit} {isFamilyPlan ? "slots" : "child slots"} in use
                     {pendingInvitationCount > 0 && ` · ${pendingInvitationCount} invitation${pendingInvitationCount === 1 ? "" : "s"} pending`}
@@ -449,15 +487,15 @@ export default function DashboardHeader({ activePage = "overview", previewData =
         </Link>
 
         <Link
-          to={activeSubscription
-            ? previewData?.previewOnly
+          to={previewData?.previewOnly
+            ? activeSubscription
               ? activeSubscription.planId === "family" ? "/manage-subscription-family-preview" : "/manage-subscription-preview"
-              : "/manage-subscription"
-            : "/plans"}
+              : "/plans-preview"
+            : "/billing"}
           className={`dashboard-payment-cta${activePage === "payment" ? " active" : ""}`}
           aria-current={activePage === "payment" ? "page" : undefined}
         >
-          {activeSubscription ? "Manage subscription" : "Try premium"}
+          {previewData?.previewOnly ? (activeSubscription ? "Manage subscription" : "Try premium") : "Plan & Billing"}
         </Link>
       </div>
     </header>

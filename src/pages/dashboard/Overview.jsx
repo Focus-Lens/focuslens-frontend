@@ -29,8 +29,10 @@ import { durationToMinutes, mapParentDashboard, mapParentStudyGoals } from "../.
 import {
   cacheParentChildren,
   findConnectedChild,
+  loadParentChildren,
   getCachedParentChildren,
   findPendingChild,
+  hasLinkedChildrenWithoutActiveSelection,
 } from "../../services/parentChildrenCache";
 import {
   cachePendingInvitation,
@@ -72,10 +74,11 @@ export default function Overview() {
     // The children list has no invitation email or type, so the invitation
     // details are requested at the same time instead of after the card mounts.
     Promise.all([
-      api("/api/parents/overview/children"),
+      loadParentChildren(),
       api("/api/parents/child-setups/invitations").catch(() => null),
-    ]).then(([children, invitations]) => {
+    ]).then(([parentChildren, invitations]) => {
       if (!active) return null;
+      const children = parentChildren.children;
       cacheParentChildren(children);
       const firstChild = findConnectedChild(children);
       const localPending = getPendingInvitationForUser(user?.email);
@@ -156,12 +159,9 @@ export default function Overview() {
   async function changeOverviewWeek(weekStart) {
     if (!childInfo?.studentId || !weekStart || weekStart === overviewWeekStart) return;
     try {
-      const selectedWeek = overviewWeeks.find((week) => week.startsOn === weekStart);
       const updatedWeek = await api(`/api/parents/students/${childInfo.studentId}/overview-week`, {
         method: "PUT",
-        // A null weekStart tells the API to clear the saved selection and
-        // resolve the student's actual current week.
-        body: { weekStart: selectedWeek?.isCurrentWeek ? null : weekStart },
+        body: { startsOn: weekStart },
       });
       setOverviewWeekStart(updatedWeek?.startsOn || weekStart);
       setDashboardRefreshKey((value) => value + 1);
@@ -304,6 +304,14 @@ export default function Overview() {
   }
 
   if (!childInfo) {
+    if (hasLinkedChildrenWithoutActiveSelection(getCachedParentChildren())) {
+      return (
+        <div className="overview-page">
+          <DashboardHeader activePage="overview" />
+          <ParentLayout><ChildNoData title="Overview" heading="No active child selected" description="Choose one of your linked children from the child switcher to load their dashboard." /></ParentLayout>
+        </div>
+      );
+    }
     return (
       <div className="overview-page">
         <DashboardHeader activePage="overview" />
@@ -744,13 +752,6 @@ function formatWeekRange(startsOn, endsOn) {
     day: "numeric",
   });
   return `${formatDate(startsOn)} – ${formatDate(endsOn)}`;
-}
-
-function formatRangeDate(value) {
-  return new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
 }
 
 function intensityLevel(minutes) {

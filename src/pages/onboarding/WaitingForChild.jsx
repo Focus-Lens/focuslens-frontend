@@ -11,6 +11,7 @@ import {
   clearPendingInvitation,
 } from "../../services/pendingInvitationCache";
 import { cacheParentChildren, getCachedParentChildren } from "../../services/parentChildrenCache";
+import { loadParentChildren } from "../../services/parentChildrenCache";
 import {
   clearChildInvitationDraft,
   getChildInvitationDraft,
@@ -239,7 +240,7 @@ export default function WaitingForChild({
 
     try {
       if (!draftId) {
-        const children = await api("/api/parents/overview/children");
+        const { children } = await loadParentChildren();
         invitation = children.find(
           (item) =>
             !item.studentId &&

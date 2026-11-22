@@ -20,11 +20,13 @@ import ChildSwitchLoading from "../../components/ui/ChildSwitchLoading";
 import ChildSwitchError, { ChildNoData } from "../../components/ui/ChildSwitchError";
 import useChildSwitchReload from "../../services/useChildSwitchReload";
 import { api } from "../../services/api";
+import { loadParentChildren } from "../../services/parentChildrenCache";
 import {
   cacheParentChildren,
   findConnectedChild,
   findPendingChild,
   getCachedParentChildren,
+  hasLinkedChildrenWithoutActiveSelection,
 } from "../../services/parentChildrenCache";
 import { getPendingInvitationForUser } from "../../services/pendingInvitationCache";
 import { useAuth } from "../../context/useAuth";
@@ -77,8 +79,8 @@ export default function Progress() {
 
     let active = true;
     setIsLoadingData(true);
-    api("/api/parents/overview/children")
-      .then(async (children) => {
+    loadParentChildren()
+      .then(async ({ children }) => {
         if (!active) return;
         cacheParentChildren(children);
         const connectedChild = findConnectedChild(children);
@@ -136,7 +138,7 @@ export default function Progress() {
         }
       });
     return () => { active = false; };
-  }, [user?.email, range, dateFrom, dateTo, childSwitchReloadKey, finishChildSwitchLoading, failChildSwitchLoading]);
+  }, [user?.email, range, dateFrom, dateTo, customRangeReady, childSwitchReloadKey, finishChildSwitchLoading, failChildSwitchLoading]);
 
   const subjects = useMemo(() => (progressData?.subjects || []).map((subject) => {
     const insight = (behaviorData?.subjects || []).find((item) =>
@@ -210,6 +212,9 @@ export default function Progress() {
   }
 
   if (!childInfo) {
+    if (hasLinkedChildrenWithoutActiveSelection(getCachedParentChildren())) {
+      return <div className="progress-page-shell"><DashboardHeader activePage="progress" /><ParentLayout><ChildNoData title="Progress" heading="No active child selected" description="Choose one of your linked children from the child switcher to load their progress." /></ParentLayout></div>;
+    }
     return (
       <div className="progress-page-shell">
         <DashboardHeader activePage="progress" />
@@ -961,22 +966,6 @@ function formatRangeDate(date) {
     month: "short",
     day: "numeric",
   });
-}
-
-function buildSubjectStats(sessions) {
-  const byName = new Map();
-  sessions.forEach((session) => {
-    const name = session.subjectName || "Study session";
-    const existing = byName.get(name) || { name, sessions: 0, totalMinutes: 0 };
-    existing.sessions += 1;
-    existing.totalMinutes += session.actualStudyMinutes || 0;
-    byName.set(name, existing);
-  });
-  return [...byName.values()].map((subject) => ({
-    ...subject,
-    trend: null,
-    hasEnoughData: subject.sessions >= 3,
-  }));
 }
 
 function ProgressUnavailable({ pendingInvitation, onAction }) {

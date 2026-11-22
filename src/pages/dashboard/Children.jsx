@@ -10,7 +10,7 @@ import ChildSwitchError, { ChildNoData } from "../../components/ui/ChildSwitchEr
 import useChildSwitchReload from "../../services/useChildSwitchReload";
 import { api } from "../../services/api";
 import { mapParentDashboard, mapParentStudyGoals } from "../../services/parentDashboard";
-import { cacheParentChildren, cacheStudentPreferredName, findConnectedChild, findPendingChild, getActiveParentChildId, getCachedParentChildren, isConnectedParentChild } from "../../services/parentChildrenCache";
+import { cacheParentChildren, cacheStudentPreferredName, findConnectedChild, findPendingChild, getActiveParentChildId, getCachedParentChildren, isConnectedParentChild, loadParentChildren, hasLinkedChildrenWithoutActiveSelection } from "../../services/parentChildrenCache";
 import { getStudentDisplayName } from "../../services/studentDisplayName";
 import { useChildProfile } from "../../context/useChildProfile";
 import { clearChildInvitationDraft } from "../../services/childInvitationDraft";
@@ -30,7 +30,7 @@ import sessionClockImage from "../../assets/seclock.png";
 
 import "../../css/dashboard/Children.css";
 import { copyText } from "../../services/clipboard";
-import { useChildSetupImage } from "../../services/childSetupImage";
+import { useChildSetupImage, useStudentProfileImage } from "../../services/childSetupImage";
 
 function ChildrenUnavailable({ onAction }) {
   return (
@@ -74,7 +74,9 @@ export default function Children({ previewOnly = false }) {
   const { resetChild } = useChildProfile();
   const [children, setChildren] = useState(() => previewOnly ? previewChildren : getCachedParentChildren() || []);
   const [selectedChildId, setSelectedChildId] = useState(() => {
-    const firstChild = findConnectedChild(previewOnly ? previewChildren : getCachedParentChildren());
+    const firstChild = previewOnly
+      ? previewChildren.find(isConnectedParentChild)
+      : findConnectedChild(getCachedParentChildren());
     return firstChild?.studentId ? String(firstChild.studentId) : "";
   });
   const [studentDetails, setStudentDetails] = useState(null);
@@ -95,17 +97,13 @@ export default function Children({ previewOnly = false }) {
   useEffect(() => {
     if (previewOnly) return undefined;
     let active = true;
-    api("/api/parents/overview/children")
-      .then((nextChildren) => {
+    loadParentChildren()
+      .then(({ children: nextChildren }) => {
         if (!active) return;
         cacheParentChildren(nextChildren);
         setChildren(nextChildren);
         const firstConnectedChild = findConnectedChild(nextChildren);
-        setSelectedChildId((currentId) => (
-          nextChildren.some((item) => isConnectedParentChild(item) && String(item.studentId || "") === currentId)
-            ? currentId
-            : String(firstConnectedChild?.studentId || "")
-        ));
+        setSelectedChildId(String(firstConnectedChild?.studentId || ""));
       })
       .catch(() => {
         if (active) failChildSwitchLoading();
@@ -118,7 +116,6 @@ export default function Children({ previewOnly = false }) {
 
   const connectedChildren = children.filter(isConnectedParentChild);
   const childInfo = connectedChildren.find((item) => String(item.studentId) === selectedChildId)
-    || connectedChildren[0]
     || null;
   const pendingChild = findPendingChild(children);
   const isConnected = Boolean(childInfo?.studentId);
@@ -127,6 +124,8 @@ export default function Children({ previewOnly = false }) {
   const childImage = useChildSetupImage(
     pendingChild?.childSetupDraftId || childInfo?.childSetupDraftId,
   );
+  const studentImage = useStudentProfileImage(childInfo?.studentId, childInfo?.profileImageUrl);
+  const displayedChildImage = studentImage || childImage;
   const previewChildrenError = previewOnly && new URLSearchParams(location.search).get("childrenState") === "error";
   const showChildDataEmptyPreview = new URLSearchParams(window.location.search).get("childDataState") === "empty";
   const headerPreview = previewOnly
@@ -214,7 +213,6 @@ export default function Children({ previewOnly = false }) {
       ["childSetupDraftId", "childSetupInvitation"].forEach((key) =>
         sessionStorage.removeItem(key),
       );
-      setPendingChild(null);
       setShowCancel(false);
       showFeedback("cancelled");
     } catch {
@@ -262,6 +260,9 @@ export default function Children({ previewOnly = false }) {
           </ParentLayout>
         </div>
       );
+    }
+    if (!previewOnly && hasLinkedChildrenWithoutActiveSelection(children)) {
+      return <div className="children-page-shell"><DashboardHeader activePage="children" previewData={headerPreview} /><ParentLayout><ChildNoData title="Children" heading="No active child selected" description="Choose one of your linked children from the child switcher to view their profile." /></ParentLayout></div>;
     }
     return (
       <div className="children-page-shell">
@@ -317,8 +318,8 @@ export default function Children({ previewOnly = false }) {
             </div>
 
             <span className="children-heading-avatar">
-              {childImage
-                ? <img src={childImage} alt="" />
+              {displayedChildImage
+                ? <img src={displayedChildImage} alt="" />
                 : child.preferredName?.[0]?.toUpperCase() || "C"}
             </span>
           </header>
@@ -331,8 +332,8 @@ export default function Children({ previewOnly = false }) {
             <>
               <section className="children-hero">
                 <div className="children-avatar">
-                  {childImage
-                    ? <img src={childImage} alt="" />
+                  {displayedChildImage
+                    ? <img src={displayedChildImage} alt="" />
                     : child.preferredName?.[0] || "Y"}
                 </div>
 

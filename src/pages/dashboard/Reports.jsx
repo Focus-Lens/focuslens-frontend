@@ -25,6 +25,8 @@ import {
   findConnectedChild,
   findPendingChild,
   getCachedParentChildren,
+  loadParentChildren,
+  hasLinkedChildrenWithoutActiveSelection,
 } from "../../services/parentChildrenCache";
 import { getPendingInvitationForUser } from "../../services/pendingInvitationCache";
 import { useAuth } from "../../context/useAuth";
@@ -93,8 +95,8 @@ export default function Reports() {
 
   useEffect(() => {
     let active = true;
-    api("/api/parents/overview/children")
-      .then(async (children) => {
+    loadParentChildren()
+      .then(async ({ children }) => {
         if (!active) return;
         cacheParentChildren(children);
         const connectedChild = findConnectedChild(children);
@@ -185,6 +187,9 @@ export default function Reports() {
   }
 
   if (!childInfo) {
+    if (hasLinkedChildrenWithoutActiveSelection(getCachedParentChildren())) {
+      return <div className="reports-page-shell"><DashboardHeader activePage="reports" /><ParentLayout><ChildNoData title="Reports" heading="No active child selected" description="Choose one of your linked children from the child switcher to load their reports." /></ParentLayout></div>;
+    }
     return (
       <div className="reports-page-shell">
         <DashboardHeader activePage="reports" />

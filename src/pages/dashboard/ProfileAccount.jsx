@@ -6,7 +6,7 @@ import { ParentLayout } from "../../components/ui/CommonUI";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { api } from "../../services/api";
 import { useAuth } from "../../context/useAuth";
-import { findConnectedChild } from "../../services/parentChildrenCache";
+import { findConnectedChild, loadParentChildren } from "../../services/parentChildrenCache";
 import { getStudentDisplayName } from "../../services/studentDisplayName";
 
 import "../../css/dashboard/ProfileAccount.css";
@@ -50,18 +50,16 @@ export default function ProfileAccount() {
     Promise.all([
       api("/api/users/me"),
       api("/api/users/me/account-status"),
-      api("/api/parents/overview/children").catch(() => []),
-      api("/api/access/students").catch(() => []),
+      loadParentChildren().then(({ children }) => children).catch(() => []),
     ])
-      .then(([user, status, children, studentSummaries]) => {
+      .then(([user, status, children]) => {
         if (!active) return;
         const nextProfile = toProfile(user);
         setProfile(nextProfile);
         setDraft(nextProfile);
         setAccountStatus(status);
         const child = findConnectedChild(children);
-        const student = studentSummaries.find((item) => item.id === child?.studentId);
-        setConnectedChild(child ? { ...child, ...student, status: child.status } : null);
+        setConnectedChild(child || null);
       })
       .catch((requestError) => active && setLoadError(requestError.message || "We couldn’t load your account."))
       .finally(() => active && setIsLoading(false));

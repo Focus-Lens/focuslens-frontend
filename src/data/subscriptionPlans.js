@@ -10,14 +10,14 @@ export const planCatalog = [
     id: "plus",
     name: "Plus",
     audience: "For focused learners",
-    monthlyPrice: 169,
+    monthlyPrice: 149,
     features: ["1 connected child", "50 study sessions per month", "180 AI credits per month", "Weekly missions", "Full achievements", "Mascot levels 1 – 5"],
   },
   {
     id: "family",
     name: "Family",
     audience: "For the whole family",
-    monthlyPrice: 399,
+    monthlyPrice: 299,
     recommended: true,
     features: ["Up to 3 connected children", "50 study sessions per child per month", "180 AI credits per child per month", "Separate analytics for each child", "Family management + child switcher"],
   },
@@ -28,7 +28,7 @@ export const activeSubscriptionStorageKey = "focuslensActiveSubscription.v1";
 
 export function getPlanPrice(plan, billingCycle) {
   if (billingCycle !== "yearly") return plan.monthlyPrice;
-  const yearlyPrices = { free: 0, plus: 1199, family: 2990 };
+  const yearlyPrices = { free: 0, plus: 1430.4, family: 2870.4 };
   return yearlyPrices[plan.id] ?? Math.round(plan.monthlyPrice * 12 * 0.8);
 }
 

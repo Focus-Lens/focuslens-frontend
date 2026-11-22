@@ -80,6 +80,7 @@ export function clearSession() {
   ["accessToken", "refreshToken", "focusLensUser", "focusLensOverviewChildren"].forEach((key) =>
     sessionStorage.removeItem(key),
   );
+  sessionStorage.removeItem("focusLensActiveParentChildId");
 }
 
 // Moves a remembered session into this tab and exchanges its refresh token

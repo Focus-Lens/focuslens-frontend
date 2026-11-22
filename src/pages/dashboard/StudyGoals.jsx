@@ -20,6 +20,8 @@ import {
   findConnectedChild,
   findPendingChild,
   getCachedParentChildren,
+  hasLinkedChildrenWithoutActiveSelection,
+  loadParentChildren,
 } from "../../services/parentChildrenCache";
 import { getStudentDisplayName } from "../../services/studentDisplayName";
 import { getPendingInvitationForUser } from "../../services/pendingInvitationCache";
@@ -136,7 +138,7 @@ export default function StudyGoals() {
     async function loadStudyGoals() {
       setLoadError("");
       try {
-        const children = await api("/api/parents/overview/children");
+        const { children } = await loadParentChildren();
         if (!active) return;
         cacheParentChildren(children);
         const connectedChild = findConnectedChild(children);
@@ -294,6 +296,9 @@ export default function StudyGoals() {
   }
 
   if (!childInfo) {
+    if (hasLinkedChildrenWithoutActiveSelection(getCachedParentChildren())) {
+      return <div className="study-goals-page-shell"><DashboardHeader activePage="study-goals" /><ParentLayout><ChildNoData title="Study Goals" heading="No active child selected" description="Choose one of your linked children from the child switcher to load their study goals." /></ParentLayout></div>;
+    }
     return (
       <div className="study-goals-page-shell">
         <DashboardHeader activePage="study-goals" />

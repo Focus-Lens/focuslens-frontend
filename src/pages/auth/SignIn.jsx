@@ -88,8 +88,11 @@ export default function SignIn({ restoreAccount = false }) {
 
   function nextPathAfterSignIn() {
     if (restoreAccount) return "/overview";
-    const defaultPath = (location.state?.returnTo !== "/account-created" && location.state?.returnTo) ||
-      (sessionStorage.getItem("pendingInvitationToken") ? "/choose-start" : "/overview");
+    const requestedReturnTo = location.state?.returnTo;
+    if (typeof requestedReturnTo === "string" && requestedReturnTo !== "/account-created" && requestedReturnTo.startsWith("/") && !requestedReturnTo.startsWith("//")) {
+      return requestedReturnTo;
+    }
+    const defaultPath = sessionStorage.getItem("pendingInvitationToken") ? "/choose-start" : "/overview";
     return getPaidPlanCheckoutPath(defaultPath);
   }
 

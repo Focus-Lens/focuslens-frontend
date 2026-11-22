@@ -1,5 +1,8 @@
+import { api } from "./api";
+
 const cacheKey = "focusLensOverviewChildren";
 const activeChildKey = "focusLensActiveParentChildId";
+let parentChildrenRequest = null;
 
 export function getActiveParentChildId() {
   try {
@@ -10,13 +13,48 @@ export function getActiveParentChildId() {
 }
 
 export function setActiveParentChild(studentId) {
-  if (!studentId) return;
   try {
-    sessionStorage.setItem(activeChildKey, String(studentId));
+    const nextId = studentId ? String(studentId) : "";
+    if (nextId === getActiveParentChildId()) return;
+    if (nextId) sessionStorage.setItem(activeChildKey, nextId);
+    else sessionStorage.removeItem(activeChildKey);
     window.dispatchEvent(new Event("focuslens:active-child-changed"));
   } catch {
     // Keep the current page usable if browser storage is unavailable.
   }
+}
+
+// The API's activeChildId is authoritative. The session cache is only a mirror
+// used to coordinate already-mounted dashboard widgets after that response.
+export function loadParentChildren() {
+  if (!parentChildrenRequest) {
+    parentChildrenRequest = Promise.all([
+      api("/api/parents/me"),
+      api("/api/access/students"),
+      api("/api/parents/overview/children"),
+    ]).then(([parent, students, overview]) => {
+      const overviewChildren = Array.isArray(overview) ? overview : [];
+      const studentRows = Array.isArray(students) ? students : [];
+      const connected = studentRows.map((student) => {
+        const relation = overviewChildren.find((item) => String(item.studentId || "") === String(student.id));
+        return {
+          ...(relation || {}),
+          ...student,
+          id: relation?.id || student.id,
+          studentId: student.id,
+          type: "ActiveChild",
+          status: relation?.status || "Active",
+          preferredName: student.preferredName || student.displayName || null,
+        };
+      });
+      const pending = overviewChildren.filter((item) => item.type !== "ActiveChild");
+      const children = [...connected, ...pending];
+      setActiveParentChild(parent?.activeChildId || "");
+      cacheParentChildren(children);
+      return { parent, students: studentRows, children, activeChildId: parent?.activeChildId || "" };
+    }).finally(() => { parentChildrenRequest = null; });
+  }
+  return parentChildrenRequest;
 }
 
 function currentParentEmail() {
@@ -113,11 +151,12 @@ export function isConnectedParentChild(child) {
 
 export function findConnectedChild(children) {
   const activeStudentId = getActiveParentChildId();
-  return (
-    children?.find((item) => isConnectedParentChild(item) && String(item.studentId) === activeStudentId) ||
-    children?.find(isConnectedParentChild) ||
-    null
-  );
+  if (!activeStudentId) return null;
+  return children?.find((item) => isConnectedParentChild(item) && String(item.studentId) === activeStudentId) || null;
+}
+
+export function hasLinkedChildrenWithoutActiveSelection(children) {
+  return !getActiveParentChildId() && Boolean(children?.some(isConnectedParentChild));
 }
 
 export function findPendingChild(children) {

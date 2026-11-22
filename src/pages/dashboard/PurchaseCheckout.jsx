@@ -56,7 +56,7 @@ export default function PurchaseCheckout({ previewOnly = false }) {
                 <span>{plan.audience}</span>
               </div>
               <div className="purchase-plan-price">
-                <strong>{price.toLocaleString("en-US")} EGP</strong>
+              <strong>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</strong>
                 <span>per {billingCycle === "yearly" ? "year" : "month"}</span>
               </div>
             </div>
@@ -72,7 +72,7 @@ export default function PurchaseCheckout({ previewOnly = false }) {
 
             <div className="purchase-total">
               <strong>Total</strong>
-              <span><b>{price.toLocaleString("en-US")} EGP</b> / {billingCycle === "yearly" ? "year" : "month"}</span>
+              <span><b>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</b> / {billingCycle === "yearly" ? "year" : "month"}</span>
             </div>
           </section>
 

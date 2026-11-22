@@ -1,386 +1,310 @@
-import { useState } from "react";
-import { CalendarDays, Check, CreditCard, Crown, LockKeyhole, RefreshCw, ShieldCheck, Smartphone, Upload } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CalendarDays, Check, CreditCard, Crown, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { dashboardMockData } from "../../data/mockData";
-import { getPlanPrice, planCatalog, readPlanSelection, saveActiveSubscription } from "../../data/subscriptionPlans";
+import { getPlanPrice, planCatalog, readPlanSelection } from "../../data/subscriptionPlans";
+import { api } from "../../services/api";
 import visaLogo from "../../assets/payments/visa.svg";
 import mastercardLogo from "../../assets/payments/mastercard.svg";
-import meezaLogo from "../../assets/payments/meeza.svg";
-import vodafoneCashLogo from "../../assets/payments/vodafone-cash.svg";
-import vodafoneCashIcon from "../../assets/payments/vodafone-cash-icon.svg";
-import orangeCashLogo from "../../assets/payments/orange-cash.svg";
-import etisalatLogo from "../../assets/payments/etisalat-logo.png";
 import paymentPendingArt from "../../assets/payments/payment-pending.svg";
 import paymentSuccessArt from "../../assets/payments/payment-success.svg";
 import paymentFailedArt from "../../assets/payments/payment-failed.svg";
 import "../../css/dashboard/PurchaseCheckout.css";
 import "../../css/dashboard/SecurePayment.css";
 
-const paymentMethods = [
-  {
-    id: "card",
-    title: "Credit or Debit Card",
-    description: "Visa, Mastercard, or Meeza",
-    logos: [
-      { src: visaLogo, alt: "Visa", className: "secure-payment-logo visa" },
-      { src: mastercardLogo, alt: "Mastercard", className: "secure-payment-logo mastercard" },
-      { src: meezaLogo, alt: "Meeza", className: "secure-payment-logo meeza" },
-    ],
-  },
-  {
-    id: "vodafone",
-    title: "Vodafone Cash",
-    description: "Pay using your Vodafone Cash wallet",
-    providerLogo: vodafoneCashLogo,
-    walletLabel: 'cash',
-  },
-  {
-    id: "orange",
-    title: "Orange Cash",
-    description: "Pay using your Orange Cash wallet",
-    providerLogo: orangeCashLogo,
-    walletLabel: 'Orange Cash',
-  },
-  {
-    id: "etisalat",
-    title: "Etisalat Cash",
-    description: "Pay using your Etisalat Cash wallet",
-    providerLogo: etisalatLogo,
-    walletLabel: 'etisalat cash',
-  },
+const ATTEMPT_KEY = "focusLensPaymentAttempt";
+const methods = [
+  { id: "Card", title: "Credit or debit card", description: "Pay securely on Paymob", icon: CreditCard },
+  { id: "MobileWallet", title: "Mobile wallet", description: "Continue to Paymob to choose an available wallet", icon: Smartphone },
 ];
 
-function formatPaymentDate(value) {
-  return new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
+function formatMoney(piasters, currency = "EGP") {
+  const amount = Number(piasters) / 100;
+  return `${amount.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
 }
 
-function getRenewalDate(value, billingCycle) {
+function formatDate(value) {
+  if (!value) return "—";
   const date = new Date(value);
-  if (billingCycle === "yearly") date.setFullYear(date.getFullYear() + 1);
-  else date.setMonth(date.getMonth() + 1);
-  return date;
+  return Number.isNaN(date.valueOf()) ? "—" : new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short", year: "numeric" }).format(date);
+}
+
+function planLabel(value) {
+  return value === "Family" ? "Family" : value === "Plus" ? "Plus" : "FocusLens";
+}
+
+function checkoutErrorMessage(error, fallback) {
+  if (error?.status === 400) return error.message || "The payment details were rejected. Check the billing phone and selected method.";
+  if (error?.status === 403) return "This plan or one of the selected children is unavailable for this account.";
+  if (error?.status === 404) return "Checkout not found. Go back to Plans to start a new purchase.";
+  if (error?.status === 409) return "This checkout ID belongs to different purchase details. Start a new attempt from Plans.";
+  return error?.message || fallback;
+}
+
+function readAttempt() {
+  try { return JSON.parse(sessionStorage.getItem(ATTEMPT_KEY) || "null"); } catch { return null; }
+}
+
+function writeAttempt(attempt) {
+  try { sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(attempt)); } catch { /* Payment remains usable without tab storage. */ }
 }
 
 export default function SecurePayment({ previewOnly = false }) {
-  const [params] = useSearchParams();
-const requestedCardStatus = previewOnly ? new URLSearchParams(window.location.search).get("card-status") : null;
-  const forcedCardStatus = ["success", "pending", "failed"].includes(requestedCardStatus) ? requestedCardStatus : null;
-  const [selectedMethod, setSelectedMethod] = useState(() => (forcedCardStatus ? "card" : null));
-  const [showCardForm, setShowCardForm] = useState(Boolean(forcedCardStatus));
-  const [cardPaymentStatus, setCardPaymentStatus] = useState(forcedCardStatus);
-  const [cardPaymentRecord, setCardPaymentRecord] = useState(null);
-  const [cardholderInput, setCardholderInput] = useState("");
-  const [cardNumberInput, setCardNumberInput] = useState("");
-  const [securityCodeInput, setSecurityCodeInput] = useState("");
-  const [cardFieldTouched, setCardFieldTouched] = useState({});
-  const [expiryInput, setExpiryInput] = useState("");
-  const [receiptPreview, setReceiptPreview] = useState("");
-  const [receiptName, setReceiptName] = useState("");
-  const [paymentUnderReview, setPaymentUnderReview] = useState(false);
-  const managingPaymentMethod = params.get("from") === "manage-payment";
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const selection = readPlanSelection();
-  const requestedPlanId = params.get("plan") || selection?.planId;
-  const plan = planCatalog.find((item) => item.id === requestedPlanId && item.id !== "free") || planCatalog[1];
-  const requestedCycle = params.get("cycle");
-  const billingCycle = requestedCycle === "monthly" || requestedCycle === "yearly"
-    ? requestedCycle
-    : selection?.billingCycle || "monthly";
-  const price = getPlanPrice(plan, billingCycle);
-  const cardholderValid = cardholderInput.trim().split(/\s+/).filter(Boolean).length >= 4;
-  const cardDigits = cardNumberInput.replace(/\D/g, "");
-  const cardNumberValid = cardDigits.length === 16;
-  const expiryParts = expiryInput.split("/");
-  const expiryMonth = Number(expiryParts[0]);
-  const expiryYear = Number(expiryParts[1]);
-  const expiryDate = new Date(2000 + expiryYear, expiryMonth, 0, 23, 59, 59);
-  const expiryValid = /^\d{2}\/\d{2}$/.test(expiryInput) && expiryMonth >= 1 && expiryMonth <= 12 && expiryDate >= new Date();
-  const securityCodeValid = /^\d{3,4}$/.test(securityCodeInput);
-  const cardFormValid = cardholderValid && cardNumberValid && expiryValid && securityCodeValid;
-  const previewData = previewOnly
-    ? {
-        previewOnly: true,
-        subscription: { planId: plan.id, billingCycle, status: "active" },
-        parent: { firstName: dashboardMockData.profile.fullName.split(/\s+/)[0] },
-        child: { preferredName: dashboardMockData.child.preferredName, grade: "Grade 10" },
-      }
-    : null;
-  const backPath = managingPaymentMethod
-    ? (previewOnly ? `/manage-payment-method-preview?plan=${plan.id}` : `/manage-payment-method?plan=${plan.id}`)
-    : (previewOnly ? "/checkout-preview" : "/checkout");
-  const completionPath = managingPaymentMethod
-    ? (previewOnly ? (plan.id === "family" ? "/manage-subscription-family-preview" : "/manage-subscription-preview") : "/manage-subscription")
-    : "/overview";
+  const planId = selection?.planId;
+  const plan = planCatalog.find((item) => item.id === planId && item.id !== "free") || planCatalog[1];
+  const term = selection?.billingCycle === "yearly" ? "Yearly" : "Monthly";
+  const price = getPlanPrice(plan, term === "Yearly" ? "yearly" : "monthly");
+  const [billingOverview, setBillingOverview] = useState(null);
+  const [selectedStudentIds, setSelectedStudentIds] = useState([]);
+  const [studentsLoading, setStudentsLoading] = useState(!previewOnly);
+  const [method, setMethod] = useState("Card");
+  const [billingPhoneNumber, setBillingPhoneNumber] = useState("");
+  const [checkout, setCheckout] = useState(null);
+  const [checkoutId, setCheckoutId] = useState(params.get("checkoutId") || "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [previewStatus, setPreviewStatus] = useState(null);
+  const isFamily = plan.id === "family";
+  const maxStudents = isFamily ? 3 : 1;
+  const billingChildren = Array.isArray(billingOverview?.children) ? billingOverview.children : [];
+  const students = isFamily ? billingChildren : billingChildren.filter((student) => !student.isPaused);
+  const cardAvailable = Boolean(billingOverview?.cardAvailable);
+  const walletAvailable = Boolean(billingOverview?.walletAvailable);
+  const selectedStudents = useMemo(() => new Set(selectedStudentIds), [selectedStudentIds]);
+  const selectionFingerprint = `${plan.id}|${term}|${method}|${[...selectedStudentIds].sort().join(",")}|${billingPhoneNumber.trim()}`;
+  const returnedCheckoutId = params.get("checkoutId");
+  const isPreviewOutcome = previewOnly && ["success", "pending", "failed"].includes(params.get("card-status"));
+  const previewData = previewOnly ? {
+    previewOnly: true,
+    subscription: { planId: plan.id, billingCycle: term.toLowerCase(), status: "active" },
+    parent: { firstName: dashboardMockData.profile.fullName.split(/\s+/)[0] },
+    child: { preferredName: dashboardMockData.child.preferredName, grade: "Grade 10" },
+  } : null;
 
-  function chooseMethod(methodId) {
-    setSelectedMethod(methodId);
-    setShowCardForm(methodId === "card");
-    setReceiptPreview("");
-    setReceiptName("");
-    setPaymentUnderReview(false);
-    setCardPaymentStatus(null);
-    setCardPaymentRecord(null);
-    setCardholderInput("");
-    setCardNumberInput("");
-    setSecurityCodeInput("");
-    setCardFieldTouched({});
-    setExpiryInput("");
-  }
+  useEffect(() => {
+    if (previewOnly) return undefined;
+    let active = true;
+    setStudentsLoading(true);
+    api("/api/payments/billing")
+      .then((data) => {
+        if (!active) return;
+        setBillingOverview(data);
+        if (!data?.cardAvailable && data?.walletAvailable) setMethod("MobileWallet");
+      })
+      .catch((requestError) => { if (active) setError(requestError.message || "We couldn’t load billing and linked children."); })
+      .finally(() => { if (active) setStudentsLoading(false); });
+    return () => { active = false; };
+  }, [previewOnly]);
 
-  function handleReceiptChange(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setReceiptName(file.name);
-    const reader = new FileReader();
-    reader.onload = () => setReceiptPreview(String(reader.result || ""));
-    reader.readAsDataURL(file);
-  }
+  const refreshCheckout = useCallback(async (id) => {
+    if (!id) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api(`/api/payments/checkouts/${encodeURIComponent(id)}`);
+      setCheckout(result);
+      setCheckoutId(result.checkoutId || id);
+      writeAttempt({ ...(readAttempt() || {}), checkoutId: result.checkoutId || id, response: result });
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        navigate("/sign-in", { state: { returnTo: `/checkout/payment?checkoutId=${encodeURIComponent(id)}` } });
+      } else if (requestError.status === 404) setError("Checkout not found. Go back to Plans to start a new purchase.");
+      else setError(checkoutErrorMessage(requestError, "We couldn’t confirm the payment status. Your attempt is still saved; try refreshing the status."));
+    } finally { setBusy(false); }
+  }, [navigate]);
 
-  function handlePayClick() {
-    if (selectedMethod === "card") setShowCardForm(true);
-  }
+  useEffect(() => {
+    if (previewOnly) {
+      setPreviewStatus(isPreviewOutcome ? params.get("card-status") : null);
+      return;
+    }
+    if (returnedCheckoutId) {
+      setCheckoutId(returnedCheckoutId);
+      void refreshCheckout(returnedCheckoutId);
+      return;
+    }
+    const saved = readAttempt();
+    if (saved?.checkoutId && saved?.fingerprint === selectionFingerprint) {
+      setCheckoutId(saved.checkoutId);
+      if (saved.response) setCheckout(saved.response);
+      else void refreshCheckout(saved.checkoutId);
+    } else {
+      setCheckout(null);
+      setCheckoutId("");
+    }
+  }, [previewOnly, isPreviewOutcome, params, returnedCheckoutId, refreshCheckout, selectionFingerprint]);
 
-  function activateSubscription(record = cardPaymentRecord) {
-    if (previewOnly) return;
-    const paidAt = record?.paidAt || new Date();
-    saveActiveSubscription({
-      planId: plan.id,
-      billingCycle,
-      status: "active",
-      paidAt: paidAt.toISOString(),
-      nextRenewalAt: getRenewalDate(paidAt, billingCycle).toISOString(),
-      paymentBrand: "Visa",
-      lastFour: record?.lastFour || "4242",
+  function toggleStudent(studentId) {
+    setError("");
+    setSelectedStudentIds((current) => {
+      if (current.includes(studentId)) return current.filter((id) => id !== studentId);
+      if (current.length >= maxStudents) return current;
+      return [...current, studentId];
     });
   }
+
+  function beginFreshAttempt() {
+    setCheckout(null);
+    setCheckoutId("");
+    setError("");
+    setParams({}, { replace: true });
+    try { sessionStorage.removeItem(ATTEMPT_KEY); } catch { /* Best effort. */ }
+  }
+
+  async function startCheckout(event) {
+    event.preventDefault();
+    if (previewOnly) return;
+    if (!selectedStudentIds.length || selectedStudentIds.length > maxStudents || new Set(selectedStudentIds).size !== selectedStudentIds.length) {
+      setError(isFamily ? "Select one to three eligible children for your Family plan." : "Select one connected child for your Plus plan.");
+      return;
+    }
+    if (checkout?.status === "Pending" && checkoutId) {
+      setError("This payment is still pending. Refresh its status before starting another payment.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    try {
+      let saved = readAttempt();
+      if (!saved || saved.fingerprint !== selectionFingerprint) {
+        saved = {
+          checkoutId: crypto.randomUUID(),
+          fingerprint: selectionFingerprint,
+          request: {
+            plan: isFamily ? "Family" : "Plus",
+            term,
+            method,
+            studentIds: [...selectedStudentIds],
+            billingPhoneNumber: billingPhoneNumber.trim() || null,
+          },
+        };
+        writeAttempt(saved);
+      }
+      setCheckoutId(saved.checkoutId);
+      const result = await api("/api/payments/checkouts", { method: "POST", body: { checkoutId: saved.checkoutId, ...saved.request } });
+      setCheckout(result);
+      writeAttempt({ ...saved, response: result });
+      if (result.status === "Pending" && result.checkoutUrl) {
+        let hostedUrl;
+        try { hostedUrl = new URL(result.checkoutUrl); } catch { throw new Error("Paymob returned an invalid checkout link. Refresh the payment status to continue."); }
+        if (hostedUrl.protocol !== "https:") throw new Error("The payment provider returned an insecure checkout link. Refresh the payment status to continue.");
+        const returnPath = `/checkout/payment?checkoutId=${encodeURIComponent(result.checkoutId || saved.checkoutId)}`;
+        window.history.replaceState(window.history.state, "", returnPath);
+        window.location.assign(hostedUrl.href);
+        return;
+      }
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        const saved = readAttempt();
+        navigate("/sign-in", { state: { returnTo: `/checkout/payment?checkoutId=${encodeURIComponent(saved?.checkoutId || checkoutId)}` } });
+      } else setError(checkoutErrorMessage(requestError, "We couldn’t open checkout. Your attempt is saved so you can retry safely."));
+    } finally { setBusy(false); }
+  }
+
+  async function retryOriginalRequest() {
+    const saved = readAttempt();
+    if (!saved?.checkoutId || !saved?.request) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await api("/api/payments/checkouts", { method: "POST", body: { checkoutId: saved.checkoutId, ...saved.request } });
+      setCheckout(result);
+      writeAttempt({ ...saved, response: result });
+      if (result.status === "Pending" && result.checkoutUrl) {
+        const hostedUrl = new URL(result.checkoutUrl);
+        if (hostedUrl.protocol !== "https:") throw new Error("The payment provider returned an insecure checkout link.");
+        window.history.replaceState(window.history.state, "", `/checkout/payment?checkoutId=${encodeURIComponent(result.checkoutId || saved.checkoutId)}`);
+        window.location.assign(hostedUrl.href);
+      }
+    } catch (requestError) {
+      if (requestError.status === 401) {
+        navigate("/sign-in", { state: { returnTo: `/checkout/payment?checkoutId=${encodeURIComponent(saved.checkoutId)}` } });
+      } else setError(checkoutErrorMessage(requestError, "We couldn’t reopen checkout. The same attempt is saved for another retry."));
+    } finally { setBusy(false); }
+  }
+
+  const currentStatus = previewOnly ? previewStatus : checkout?.status?.toLowerCase();
+  const backPath = previewOnly ? "/checkout-preview" : "/checkout";
 
   return (
     <div className="secure-payment-shell">
       <DashboardHeader activePage="payment" previewData={previewData} />
       <main className="secure-payment-page">
         <header className="secure-payment-heading">
-          <h1>Secure payment</h1>
-          <p>Choose your preferred payment method</p>
+          <h1>{currentStatus === "success" || currentStatus === "paid" ? "Payment successful" : currentStatus === "failed" ? "Payment failed" : currentStatus === "pending" ? "Payment pending" : "Secure payment"}</h1>
+          <p>{currentStatus ? "Payment confirmation comes from FocusLens after the provider confirms the transaction." : "Choose a payment method and the children covered by this plan."}</p>
         </header>
-
         <ol className="purchase-stepper secure-payment-stepper" aria-label="Purchase progress">
-          <li className="complete"><span><Check size={15} /></span><small>Plan</small></li>
-          <i className="complete-line" aria-hidden="true" />
-          <li className="complete"><span><Check size={15} /></span><small>Summary</small></li>
-          <i className="complete-line" aria-hidden="true" />
-          <li className="active" aria-current="step"><span>3</span><small>Payment</small></li>
-          <i aria-hidden="true" />
+          <li className="complete"><span><Check size={15} /></span><small>Plan</small></li><i className="complete-line" aria-hidden="true" />
+          <li className="complete"><span><Check size={15} /></span><small>Summary</small></li><i className="complete-line" aria-hidden="true" />
+          <li className="active" aria-current="step"><span>3</span><small>Payment</small></li><i aria-hidden="true" />
           <li><span>4</span><small>Done</small></li>
         </ol>
 
-        <section className={"secure-payment-card" + (paymentUnderReview ? " has-payment-review" : "") + (showCardForm ? " has-card-form" : "")} aria-label="Choose a payment method">
-          <div className="secure-payment-options" role="radiogroup" aria-label="Payment methods">
-            {paymentMethods.map(({ id, title, description, logos, providerLogo, walletLabel }) => {
-              const selected = selectedMethod === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={"secure-payment-option" + (selected ? " selected" : "")}
-                  data-method={id}
-                  role="radio"
-                  aria-checked={selected}
-                  onClick={() => chooseMethod(id)}
-                >
-                  <span className="secure-payment-radio" aria-hidden="true">{selected && <span />}</span>
-                  <span className={"secure-payment-method-icon " + id}>
-                    {id === "card" && <CreditCard size={18} strokeWidth={2.1} />}
-                    {id === "vodafone" && <img className="secure-payment-brand-mark vodafone-brand-mark" src={vodafoneCashIcon} alt="" />}
-                    {id === "orange" && <span className="orange-mark" aria-hidden="true">orange</span>}
-                    {id === "etisalat" && <img className="secure-payment-brand-mark" src={etisalatLogo} alt="" />}
-                  </span>
-                  <span className="secure-payment-copy">
-                    <strong>{title}</strong>
-                    <small>{description}</small>
-                  </span>
-                  <span className="secure-payment-logos" aria-hidden="true">
-                    {logos?.map((logo) => <img key={logo.alt} className={logo.className} src={logo.src} alt="" />)}
-                    {providerLogo && (
-                      <span className={`secure-payment-provider secure-payment-provider-${id}`}>
-                        <img className="secure-payment-provider-logo" src={providerLogo} alt="" />
-                        <span className="secure-payment-wallet">
-                          <Smartphone size={13} strokeWidth={1.8} />
-                          <small>{walletLabel}</small>
-                        </span>
-                      </span>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+        <section className={`secure-payment-card${currentStatus ? " has-payment-review" : ""}`} aria-label="Secure checkout">
+          {currentStatus ? (
+            <div className={`payment-result payment-result-${currentStatus}`}>
+              {currentStatus === "paid" || currentStatus === "success" ? <img className="card-payment-status-illustration success" src={paymentSuccessArt} alt="" /> : currentStatus === "failed" ? <img className="card-payment-status-illustration failed" src={paymentFailedArt} alt="" /> : <img className="card-payment-status-illustration pending" src={paymentPendingArt} alt="" />}
+              <h2>{currentStatus === "paid" || currentStatus === "success" ? "Payment successful" : currentStatus === "failed" ? "Payment failed" : "Payment pending"}</h2>
+              <p className="card-payment-modal-subtitle">{currentStatus === "pending" ? "The provider has not confirmed this payment yet. Refresh to check again." : currentStatus === "failed" ? "The payment was not completed. You can start a new attempt with the same plan." : checkout?.isSandbox ? "This was a test payment." : "Your payment has been confirmed by FocusLens."}</p>
+              {(checkout || previewOnly) && <div className="card-payment-summary">
+                <div><span><span className="card-payment-summary-icon"><Crown size={15} /></span>Plan</span><strong>{planLabel(checkout?.plan || (plan.id === "family" ? "Family" : "Plus"))}</strong></div>
+                <div><span><span className="card-payment-summary-icon"><CreditCard size={15} /></span>Amount</span><strong>{checkout ? formatMoney(checkout.amountPiasters, checkout.currency) : `${price.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`}</strong></div>
+                {checkout && <div><span><span className="card-payment-summary-icon"><Smartphone size={15} /></span>Method</span><strong>{checkout.method === "MobileWallet" ? "Mobile wallet" : "Card"}</strong></div>}
+                {(checkout?.paidThroughUtc) && <div><span><span className="card-payment-summary-icon"><CalendarDays size={15} /></span>Paid through</span><strong>{formatDate(checkout.paidThroughUtc)}</strong></div>}
+                {checkout?.isSandbox && <div><span><span className="card-payment-summary-icon"><ShieldCheck size={15} /></span>Environment</span><strong>Test payment</strong></div>}
+              </div>}
+              {error && <p className="secure-payment-error" role="alert">{error}</p>}
+              <div className="payment-result-actions">
+                {currentStatus === "pending" && !previewOnly && <button className="card-payment-modal-primary" type="button" disabled={busy} onClick={() => refreshCheckout(checkoutId)}><RefreshCw size={14} /> Refresh status</button>}
+                {currentStatus === "failed" && !previewOnly && <button className="card-payment-modal-primary" type="button" onClick={beginFreshAttempt}>Try again</button>}
+                {error && checkoutId && !previewOnly && <button className="card-payment-modal-secondary" type="button" disabled={busy} onClick={retryOriginalRequest}>Retry same attempt</button>}
+                <Link className="card-payment-modal-secondary" to={currentStatus === "failed" ? "/plans" : "/overview"}>{currentStatus === "failed" ? "Back to Plans" : "Go to Dashboard"}</Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={startCheckout}>
+              <div className="secure-payment-plan-summary"><strong>{plan.name} · {term}</strong><span>{price.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP</span></div>
+              <fieldset className="payment-beneficiaries" disabled={studentsLoading || busy}>
+                <legend>Choose {isFamily ? "one to three children" : "one child"}</legend>
+                {studentsLoading ? <p>Loading billing and linked children…</p> : students.length === 0 ? <p>No eligible linked children are available for this plan.</p> : students.map((student) => {
+                  const id = String(student.studentId);
+                  const name = student.name || "Child";
+                  const selected = selectedStudents.has(id);
+                  return <label className={`payment-beneficiary${selected ? " selected" : ""}`} key={id}>
+                    <input type={isFamily ? "checkbox" : "radio"} name="beneficiaries" checked={selected} onChange={() => isFamily ? toggleStudent(id) : setSelectedStudentIds([id])} />
+                    <span><strong>{name}</strong>{student.isPaused && <small>Billing paused · eligible for Family</small>}{student.completedSessions != null && <small>{student.completedSessions} completed sessions</small>}</span>
+                  </label>;
+                })}
+                {isFamily && students.length > 3 && <small className="payment-selection-count">Select up to 3 children ({selectedStudentIds.length}/3)</small>}
+              </fieldset>
 
-          {selectedMethod === "card" && showCardForm && !paymentUnderReview && !cardPaymentStatus && (
-            <form
-              className="secure-payment-details"
-              onSubmit={(event) => {
-                event.preventDefault();
-                const formData = new FormData(event.currentTarget);
-                const cardNumber = String(formData.get("cardNumber") || "").replace(/\D/g, "");
-                const paidAt = new Date();
-                if (!cardFormValid) {
-                  setCardFieldTouched({ cardholder: true, cardNumber: true, expiry: true, securityCode: true });
-                  return;
-                }
-                const paymentRecord = { paidAt, lastFour: cardNumber.slice(-4) || "4242" };
-                setCardPaymentRecord(paymentRecord);
-                activateSubscription(paymentRecord);
-                setCardPaymentStatus("success");
-              }}
-            >
-              <div className="secure-payment-details-heading">
-                <div className="secure-payment-details-icon"><CreditCard size={18} /></div>
-                <div>
-                  <h2>Card details</h2>
-                  <p>Enter your card information to continue.</p>
-                </div>
+              <div className="secure-payment-options" role="radiogroup" aria-label="Payment method">
+                {methods.map(({ id, title, description, icon: Icon }) => {
+                  const available = id === "Card" ? cardAvailable : walletAvailable;
+                  return <button className={`secure-payment-option${method === id ? " selected" : ""}${available ? "" : " unavailable"}`} data-method={id} key={id} type="button" role="radio" aria-checked={method === id} disabled={!available} onClick={() => setMethod(id)}>
+                  <span className="secure-payment-radio" aria-hidden="true">{method === id && <span />}</span><span className={`secure-payment-method-icon ${id === "MobileWallet" ? "wallet" : "card"}`}><Icon size={18} /></span><span className="secure-payment-copy"><strong>{title}</strong><small>{description}</small></span><span className="secure-payment-logos">{id === "Card" && <><img className="secure-payment-logo visa" src={visaLogo} alt="Visa" /><img className="secure-payment-logo mastercard" src={mastercardLogo} alt="Mastercard" /></>}</span>
+                  </button>;
+                })}
               </div>
-              <label className="secure-payment-field">
-                <span>Name on card</span>
-                <input autoComplete="cc-name" name="cardholder" value={cardholderInput} onChange={(event) => setCardholderInput(event.target.value)} onBlur={() => setCardFieldTouched((touched) => ({ ...touched, cardholder: true }))} placeholder="Name as shown on card" aria-invalid={(cardFieldTouched.cardholder || cardholderInput) && !cardholderValid} />
-                {(cardFieldTouched.cardholder || cardholderInput) && !cardholderValid && <small className="secure-payment-field-error">Enter at least 4 words for the name on the card.</small>}
-              </label>
-              <label className="secure-payment-field">
-                <span>Card number</span>
-                <input autoComplete="cc-number" name="cardNumber" value={cardNumberInput} onChange={(event) => { const digits = event.target.value.replace(/\D/g, "").slice(0, 16); setCardNumberInput(digits.replace(/(.{4})/g, "$1 ").trim()); }} onBlur={() => setCardFieldTouched((touched) => ({ ...touched, cardNumber: true }))} placeholder="1234  5678  9012  3456" maxLength={19} inputMode="numeric" aria-invalid={(cardFieldTouched.cardNumber || cardNumberInput) && !cardNumberValid} />
-                {(cardFieldTouched.cardNumber || cardNumberInput) && !cardNumberValid && <small className="secure-payment-field-error">Card number must contain exactly 16 digits.</small>}
-              </label>
-              <div className="secure-payment-field-row">
-                <label className="secure-payment-field">
-                  <span>Expiry date</span>
-                  <input autoComplete="cc-exp" name="expiry" value={expiryInput} onChange={(event) => { const digits = event.target.value.replace(/\D/g, "").slice(0, 4); const monthValue = Number(digits.slice(0, 2)); if (digits.length === 1 && digits !== "0" && Number(digits) > 1) setExpiryInput(`0${digits}/`); else if (digits.length === 2 && monthValue >= 1 && monthValue <= 12) setExpiryInput(`${digits}/`); else setExpiryInput(digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits); }} onBlur={() => setCardFieldTouched((touched) => ({ ...touched, expiry: true }))} placeholder="MM/YY" maxLength={5} inputMode="numeric" aria-invalid={(cardFieldTouched.expiry || expiryInput) && !expiryValid} />
-                  {(cardFieldTouched.expiry || expiryInput) && !expiryValid && <small className="secure-payment-field-error">Enter a valid expiry date in MM/YY format.</small>}
-                </label>
-                <label className="secure-payment-field">
-                  <span>Security code</span>
-                  <input autoComplete="cc-csc" inputMode="numeric" name="securityCode" value={securityCodeInput} onChange={(event) => setSecurityCodeInput(event.target.value.replace(/\D/g, "").slice(0, 4))} onBlur={() => setCardFieldTouched((touched) => ({ ...touched, securityCode: true }))} placeholder="CVV" maxLength={4} aria-invalid={(cardFieldTouched.securityCode || securityCodeInput) && !securityCodeValid} />
-                  {(cardFieldTouched.securityCode || securityCodeInput) && !securityCodeValid && <small className="secure-payment-field-error">Security code must be 3 or 4 digits.</small>}
-                </label>
-              </div>
-              <p className="secure-payment-inline-note"><LockKeyhole size={13} /> Your card details stay secure.</p>
-              <button className="secure-payment-pay secure-payment-submit" type="submit" disabled={!cardFormValid}>Pay {price.toLocaleString("en-US")} EGP</button>
+
+              <label className="secure-payment-field billing-phone-field"><span>Billing phone (optional)</span><input type="tel" autoComplete="tel" inputMode="tel" value={billingPhoneNumber} onChange={(event) => setBillingPhoneNumber(event.target.value)} placeholder="Add a phone if your account needs one" /></label>
+              {error && <p className="secure-payment-error" role="alert">{error}</p>}
+              {checkout?.status === "Pending" && <div className="payment-pending-inline"><p>Your checkout is pending. Check its status before starting another payment.</p><button type="button" disabled={busy} onClick={() => refreshCheckout(checkoutId)}>Refresh status</button></div>}
+              <div className="secure-payment-actions"><Link className="secure-payment-back" to={backPath}>Back</Link><button className="secure-payment-pay" type="submit" disabled={busy || studentsLoading || students.length === 0 || selectedStudentIds.length === 0 || checkout?.status === "Pending" || (method === "Card" ? !cardAvailable : !walletAvailable)}>{busy ? "Opening secure checkout…" : error && checkoutId ? "Retry same attempt" : "Continue to Paymob"}</button></div>
             </form>
           )}
-
-          {selectedMethod && selectedMethod !== "card" && !paymentUnderReview && (
-            <div className="secure-payment-details secure-payment-receipt">
-              <div className="secure-payment-details-heading">
-                <div className="secure-payment-details-icon"><Smartphone size={18} /></div>
-                <div>
-                  <h2>Upload transfer receipt</h2>
-                  <p>Choose a clear screenshot or photo of your transfer.</p>
-                </div>
-              </div>
-              <label className={`secure-payment-upload${receiptPreview ? " has-file" : ""}`}>
-                <input type="file" accept="image/*" onChange={handleReceiptChange} />
-                {receiptPreview ? (
-                  <>
-                    <img className="secure-payment-receipt-preview" src={receiptPreview} alt="Transfer receipt preview" />
-                    <span className="secure-payment-upload-copy"><strong>{receiptName}</strong><small>Tap to choose a different image</small></span>
-                  </>
-                ) : (
-                  <>
-                    <span className="secure-payment-upload-icon"><Upload size={19} /></span>
-                    <span className="secure-payment-upload-copy"><strong>Choose receipt image</strong><small>JPG, PNG, or WEBP</small></span>
-                    <span className="secure-payment-upload-action">Browse</span>
-                  </>
-                )}
-              </label>
-            </div>
-          )}
-
-          {paymentUnderReview && (
-            <div className="secure-payment-review" role="status">
-              <span className="secure-payment-review-check"><Check size={18} /></span>
-              <div>
-                <h2>Payment under review</h2>
-                <p>{selectedMethod === "card" ? "Your card details are ready for review." : "Your transfer receipt was uploaded successfully."}</p>
-                {receiptName && <small>{receiptName}</small>}
-              </div>
-            </div>
-          )}
-
-          <div className="secure-payment-actions">
-            <Link className="secure-payment-back" to={backPath}>Back</Link>
-            {!paymentUnderReview && !cardPaymentStatus && !(selectedMethod === "card" && showCardForm) && (
-              <button
-                className="secure-payment-pay"
-                type="button"
-                disabled={!selectedMethod || (selectedMethod === "card" && showCardForm) || (selectedMethod !== "card" && !receiptPreview)}
-                onClick={selectedMethod === "card" ? handlePayClick : () => setPaymentUnderReview(true)}
-              >
-                {selectedMethod && selectedMethod !== "card" ? "Done" : `Pay ${price.toLocaleString("en-US")} EGP`}
-              </button>
-            )}
-          </div>
         </section>
-
-        <p className="secure-payment-note"><LockKeyhole size={12} /> Your payment information is secure</p>
-
-      {cardPaymentStatus && (
-        <div className="card-payment-modal-backdrop">
-          <section className={`card-payment-modal card-payment-modal-${cardPaymentStatus}`} role="dialog" aria-modal="true" aria-labelledby="card-payment-modal-title">
-            {cardPaymentStatus === "success" && (
-              <>
-                <img className="card-payment-status-illustration success" src={paymentSuccessArt} alt="" aria-hidden="true" />
-                <h2 id="card-payment-modal-title">Payment successful!</h2>
-                <p className="card-payment-modal-subtitle">Your {plan.name} plan is now active.</p>
-                <div className="card-payment-summary">
-                  <div><span><span className="card-payment-summary-icon"><Crown size={15} /></span>Plan</span><strong>{plan.name} Plan</strong></div>
-                  <div><span><span className="card-payment-summary-icon"><CreditCard size={15} /></span>Price</span><strong>{price.toLocaleString("en-US")} EGP / {billingCycle === "yearly" ? "year" : "month"}</strong></div>
-
-                  <div><span><span className="card-payment-summary-icon"><CalendarDays size={15} /></span>Renewal date</span><strong>{formatPaymentDate(getRenewalDate(cardPaymentRecord?.paidAt || new Date(), billingCycle))}</strong></div>
-                  <div><span><span className="card-payment-summary-icon"><ShieldCheck size={15} /></span>Payment method</span><strong>•••• {cardPaymentRecord?.lastFour || "4242"}</strong></div>
-                </div>
-                <Link className="card-payment-modal-primary" to={completionPath}>{managingPaymentMethod ? "Back to billing" : "Go to Dashboard"}</Link>
-              </>
-            )}
-
-            {cardPaymentStatus === "pending" && (
-              <>
-                <img className="card-payment-status-illustration pending" src={paymentPendingArt} alt="" aria-hidden="true" />
-                <h2 id="card-payment-modal-title">Payment pending</h2>
-                <p className="card-payment-modal-subtitle">Your payment is being processed. This may take a few minutes.</p>
-                <div className="card-payment-summary compact">
-                  <div><span><span className="card-payment-summary-icon"><Crown size={15} /></span>Plan</span><strong>{plan.name} Plan</strong></div>
-                  <div><span><span className="card-payment-summary-icon"><CreditCard size={15} /></span>Amount</span><strong>{price.toLocaleString("en-US")} EGP</strong></div>
-                </div>
-                <div className="card-payment-modal-actions">
-                  <button className="card-payment-modal-primary" type="button" onClick={() => { activateSubscription(); setCardPaymentStatus("success"); }}><RefreshCw size={14} /> Refresh Status</button>
-                  <Link className="card-payment-modal-secondary" to={completionPath}>{managingPaymentMethod ? "Back to billing" : "Back to Dashboard"}</Link>
-                </div>
-              </>
-            )}
-
-            {cardPaymentStatus === "failed" && (
-              <>
-                <div className="card-payment-failed-art" aria-hidden="true">
-                  <img className="card-payment-status-illustration failed" src={paymentFailedArt} alt="" />
-                  <span className="failed-art-ray ray-nw" />
-                  <span className="failed-art-ray ray-ne" />
-                  <span className="failed-art-ray ray-e" />
-                  <span className="failed-art-ray ray-w" />
-                </div>
-                <h2 id="card-payment-modal-title">Payment failed</h2>
-                <p className="card-payment-modal-subtitle">Please try again or use a different payment method.</p>
-                <div className="card-payment-summary compact card-payment-failed-summary">
-                  <div><span>Plan</span><strong>{plan.name} Plan</strong></div>
-                  <div><span>Amount</span><strong>{price.toLocaleString("en-US")} EGP</strong></div>
-                </div>
-                <div className="card-payment-modal-actions stacked card-payment-failed-actions">
-                  <button className="card-payment-modal-primary" type="button" onClick={() => { setCardPaymentStatus(null); setSelectedMethod("card"); setShowCardForm(true); }}>Try Again</button>
-                  <Link className="card-payment-modal-secondary" to={previewOnly ? "/plans-preview" : "/plans"}>Back to Pricing</Link>
-                </div>
-              </>
-            )}
-          </section>
-        </div>
-      )}      </main>
+        <p className="secure-payment-note"><LockKeyholeFallback /> You’ll enter payment details on Paymob’s secure hosted page.</p>
+      </main>
     </div>
   );
+}
+
+function LockKeyholeFallback() {
+  return <ShieldCheck size={14} aria-hidden="true" />;
 }

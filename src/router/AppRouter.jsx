@@ -42,6 +42,7 @@ import CancelSubscription from "../pages/dashboard/CancelSubscription";
 import EditBillingInformation from "../pages/dashboard/EditBillingInformation";
 import ManagePaymentMethod from "../pages/dashboard/ManagePaymentMethod";
 import PaymentNeedsAttention from "../pages/dashboard/PaymentNeedsAttention";
+import PlanBilling from "../pages/dashboard/PlanBilling";
 import Progress from "../pages/dashboard/Progress";
 import StudyGoals from "../pages/dashboard/StudyGoals";
 
@@ -66,7 +67,7 @@ function RequireAuth({ children }) {
   if (loading && isAuthenticated) return children;
   return isAuthenticated || deferredEmptyOverview
     ? children
-    : <Navigate replace to="/sign-in" />;
+    : <Navigate replace to="/sign-in" state={{ returnTo: `${location.pathname}${location.search}${location.hash}` }} />;
 }
 
 function ScrollToTopOnRouteChange() {
@@ -174,11 +175,12 @@ export default function AppRouter() {
         <Route path="/reports" element={<RequireAuth><Reports /></RequireAuth>} />
         <Route path="/plans" element={<RequireAuth><Plans /></RequireAuth>} />
         {import.meta.env.DEV && <Route path="/plans-preview" element={<Plans previewOnly />} />}
-        <Route path="/manage-subscription" element={<RequireAuth><ManageSubscription /></RequireAuth>} />
-        <Route path="/cancel-subscription" element={<RequireAuth><CancelSubscription /></RequireAuth>} />
-        <Route path="/billing-information" element={<RequireAuth><EditBillingInformation /></RequireAuth>} />
-        <Route path="/manage-payment-method" element={<RequireAuth><ManagePaymentMethod /></RequireAuth>} />
-        <Route path="/payment-needs-attention" element={<RequireAuth><PaymentNeedsAttention /></RequireAuth>} />
+        <Route path="/billing/:page?" element={<RequireAuth><PlanBilling /></RequireAuth>} />
+        <Route path="/manage-subscription" element={<Navigate replace to="/billing" />} />
+        <Route path="/cancel-subscription" element={<Navigate replace to="/billing/cancel" />} />
+        <Route path="/billing-information" element={<Navigate replace to="/billing/contact" />} />
+        <Route path="/manage-payment-method" element={<Navigate replace to="/billing/payment-method" />} />
+        <Route path="/payment-needs-attention" element={<Navigate replace to="/billing/payment-attention" />} />
         {import.meta.env.DEV && <Route path="/manage-subscription-preview" element={<ManageSubscription previewOnly />} />}
         {import.meta.env.DEV && <Route path="/manage-subscription-family-preview" element={<FamilyManageSubscription previewOnly />} />}
         {import.meta.env.DEV && <Route path="/children-preview" element={<Children previewOnly />} />}

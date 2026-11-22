@@ -18,7 +18,7 @@ import { ParentLayout } from "../../components/ui/CommonUI";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { useAuth } from "../../context/useAuth";
 import { api } from "../../services/api";
-import { findConnectedChild, getCachedParentChildren } from "../../services/parentChildrenCache";
+import { findConnectedChild, loadParentChildren } from "../../services/parentChildrenCache";
 import { getStudentDisplayName } from "../../services/studentDisplayName";
 import notificationBellImage from "../../assets/notifications/bell.png";
 import focusPatternImage from "../../assets/notifications/focus-pattern.png";
@@ -38,8 +38,15 @@ export default function Notifications() {
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const child = findConnectedChild(getCachedParentChildren());
-  const childName = getStudentDisplayName(child, "your child");
+  const [childName, setChildName] = useState("your child");
+
+  useEffect(() => {
+    let active = true;
+    loadParentChildren().then(({ children }) => {
+      if (active) setChildName(getStudentDisplayName(findConnectedChild(children), "your child"));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user?.userId, user?.id]);
 
   useEffect(() => {
     let active = true;

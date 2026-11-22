@@ -11,7 +11,7 @@ import {
 
 import { ParentLayout } from "../../components/ui/CommonUI";
 import { api } from "../../services/api";
-import { getCachedParentChildren, findConnectedChild } from "../../services/parentChildrenCache";
+import { getCachedParentChildren, findConnectedChild, loadParentChildren } from "../../services/parentChildrenCache";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 
 import arabicImage from "../../assets/arabic.jpg";
@@ -38,7 +38,7 @@ export default function SessionInsight() {
     const cachedChild = findConnectedChild(getCachedParentChildren());
     const childRequest = cachedChild
       ? Promise.resolve(cachedChild)
-      : api("/api/parents/overview/children").then((children) => {
+      : loadParentChildren().then(({ children }) => {
           const child = findConnectedChild(children);
           return child;
         });
