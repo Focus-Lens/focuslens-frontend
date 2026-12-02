@@ -7,7 +7,7 @@
   display: inline-block;
   height: 1lh;
   overflow: hidden;
-  vertical-align: bottom;
+  vertical-align: top;
 }
 
 .rolling-price-reel,
