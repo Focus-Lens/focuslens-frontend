@@ -6,9 +6,9 @@ const questions = [
   { question: "What can a parent see?", answer: "The connection screen lists study and focus time, sessions and subjects, progress and streaks, and weekly goals. It says this information is shared automatically while connected." },
   { question: "Does my child approve the connection?", answer: "Yes. Your child reviews the listed sharing information and approves the connection in the student app." },
   { question: "Can my child study with paper?", answer: "Paper mode is part of the FocusLens design. Its available insights differ from digital mode." },
-  { question: "What is included in Free?", answer: "One connected child, 10 study sessions and 30 AI credits each month, plus core progress features." },
-  { question: "How do sessions and AI credits differ?", answer: "Sessions are a study allowance. AI credits are used for supported AI actions. These are separate monthly allowances." },
-  { question: "Can I connect more than one child?", answer: "The Family plan supports up to three children with separate allowances and child views." },
+  { question: "What is included in Free?", answer: "Free includes Session Lock, comprehension checks, AI study support and study analytics for one student." },
+  { question: "What does Premium add?", answer: "Premium adds advanced personalization, progress reports and downloads, relevant notifications and enhanced parent insights." },
+  { question: "Can I connect more than one child?", answer: "Family provides Premium for up to three students, with individual profiles and reports in one parent dashboard." },
   { question: "Which devices are supported?", answer: "Device compatibility and download links will be confirmed for launch. See the compatibility preview." },
   { question: "How do billing and account deletion work?", answer: "Approved billing and account-deletion guidance is being finalized. The Help and legal previews identify the remaining information." },
 ];

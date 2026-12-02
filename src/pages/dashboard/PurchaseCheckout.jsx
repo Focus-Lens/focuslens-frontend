@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { dashboardMockData } from "../../data/mockData";
-import { getPlanPrice, planCatalog, readPlanSelection } from "../../data/subscriptionPlans";
+import { getPlanPrice, planCatalog, readPlanSelection, yearlyDiscountPercent } from "../../data/subscriptionPlans";
 import nextStepsImage from "../../assets/payments/checkout-next-steps.png";
 import planIcon from "../../assets/payments/subscription-plan-icon.png";
 import "../../css/dashboard/PurchaseCheckout.css";
@@ -56,13 +56,13 @@ export default function PurchaseCheckout({ previewOnly = false }) {
                 <span>{plan.audience}</span>
               </div>
               <div className="purchase-plan-price">
-              <strong>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</strong>
+                <strong>{price.toLocaleString("en-US")} EGP</strong>
                 <span>per {billingCycle === "yearly" ? "year" : "month"}</span>
               </div>
             </div>
 
             <dl className="purchase-details">
-              <div><dt><Check size={14} /> Billing cycle</dt><dd>{billingCycle === "yearly" ? "Yearly · Save 20%" : "Monthly"}</dd></div>
+              <div><dt><Check size={14} /> Billing cycle</dt><dd>{billingCycle === "yearly" ? `Yearly · ${yearlyDiscountPercent}% off` : "Monthly"}</dd></div>
               {plan.features.map((feature) => (
                 <div className="purchase-feature" key={feature}>
                   <dt><Check size={14} /> {feature}</dt>
@@ -72,7 +72,7 @@ export default function PurchaseCheckout({ previewOnly = false }) {
 
             <div className="purchase-total">
               <strong>Total</strong>
-              <span><b>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</b> / {billingCycle === "yearly" ? "year" : "month"}</span>
+              <span><b>{price.toLocaleString("en-US")} EGP</b> / {billingCycle === "yearly" ? "year" : "month"}</span>
             </div>
           </section>
 

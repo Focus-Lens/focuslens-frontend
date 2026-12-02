@@ -4,6 +4,7 @@ import brandMascot from "../../assets/logo.png";
 import facebookIcon from "../../assets/landing/facebook-icon.svg";
 import instagramIcon from "../../assets/landing/instagram-icon.svg";
 import linkedinIcon from "../../assets/landing/linkedin-icon.svg";
+import tiktokIcon from "../../assets/landing/tiktok-icon.svg";
 
 const columns = [
   { title: "Explore", links: [["How it works", "#how-it-works"], ["For parents", "#parent-conversation"], ["Pricing", "#pricing"]] },
@@ -15,6 +16,7 @@ const socials = [
   { label: "Facebook", href: "https://www.facebook.com/share/19kTeVFGdi/", icon: facebookIcon },
   { label: "Instagram", href: "https://www.instagram.com/focuslens.app?xtok=aGJzd3hneGJ0M3Jz", icon: instagramIcon },
   { label: "LinkedIn", href: "https://www.linkedin.com/company/focuslens-app/", icon: linkedinIcon },
+  { label: "TikTok", href: "https://www.tiktok.com/@focuslens45", icon: tiktokIcon },
 ];
 
 function scrollToLandingSection(event, href, animationRef) {

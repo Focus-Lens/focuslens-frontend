@@ -13,6 +13,7 @@
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "lucide-react": "^1.45.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

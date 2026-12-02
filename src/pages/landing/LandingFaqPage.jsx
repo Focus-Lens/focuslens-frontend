@@ -59,12 +59,12 @@ const faqSections = [
   },
   {
     id: "plans-pricing",
-    title: "Plans, sessions & AI credits",
+    title: "Plans & billing",
     questions: [
-      ["What is included in Free?", "Free includes one connected child, 10 study sessions per month and 30 AI credits per month, with core gamification and a one-child parent dashboard."],
-      ["How do sessions and AI credits differ?", "Study sessions and AI credits are separate monthly allowances. Sessions cover study use; AI credits are used for supported AI actions. The pricing cards show both allowances for each plan."],
-      ["How do Plus and Family compare?", "Plus includes one connected child, 50 sessions and 180 AI credits per month, weekly missions, full achievements and mascot levels 1–5. Family supports up to three children, with 50 sessions and 180 credits per child per month, separate analytics and a child switcher."],
-      ["Can I choose monthly or yearly billing?", "Yes. The pricing section offers monthly and yearly options in EGP. Yearly prices are billed as annual totals, while the session and AI-credit allowances still renew monthly. Review the selected billing period and plan details before continuing.", "Compare plans", "/#pricing"],
+      ["What is included in Free?", "Free includes Session Lock, comprehension checks, AI study support and study analytics for one student."],
+      ["What does Premium add?", "Premium adds advanced personalization, progress reports and downloads, relevant notifications and enhanced parent insights."],
+      ["How do Premium and Family compare?", "Premium covers one student. Family provides Premium for up to three students, with individual profiles and reports in one parent dashboard."],
+      ["Can I choose monthly or yearly billing?", "Yes. The pricing section shows the monthly rate, the annual total and the cost of paying monthly for 12 months.", "Compare plans", "/#pricing"],
     ],
   },
   {

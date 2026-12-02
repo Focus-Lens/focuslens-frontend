@@ -1,25 +1,47 @@
+export const yearlyDiscountPercent = 10;
+
 export const planCatalog = [
   {
     id: "free",
     name: "Free",
-    audience: "For light users",
+    audience: "Core study tools for one student",
     monthlyPrice: 0,
-    features: ["1 connected child", "10 study sessions per month", "30 AI credits per month", "Core gamification", "One-child parent dashboard"],
+    features: [
+      "Session Lock and app allowlisting",
+      "Study behavior insights",
+      "AI content understanding",
+      "Comprehension checks",
+      "Adaptive interventions",
+      "AI study chatbot",
+      "Detailed analytics",
+    ],
   },
   {
     id: "plus",
-    name: "Plus",
-    audience: "For focused learners",
-    monthlyPrice: 149,
-    features: ["1 connected child", "50 study sessions per month", "180 AI credits per month", "Weekly missions", "Full achievements", "Mascot levels 1 – 5"],
+    name: "Premium",
+    audience: "For one student",
+    monthlyPrice: 159,
+    recommended: true,
+    features: [
+      "Everything in Free",
+      "Advanced personalization",
+      "Progress reports and downloads",
+      "Relevant notifications",
+      "Enhanced parent insights",
+    ],
   },
   {
     id: "family",
     name: "Family",
-    audience: "For the whole family",
-    monthlyPrice: 299,
-    recommended: true,
-    features: ["Up to 3 connected children", "50 study sessions per child per month", "180 AI credits per child per month", "Separate analytics for each child", "Family management + child switcher"],
+    audience: "For up to three students",
+    monthlyPrice: 349,
+    features: [
+      "Premium access for each student",
+      "Individual student profiles",
+      "Separate analytics and reports",
+      "Unified parent dashboard",
+      "One household subscription",
+    ],
   },
 ];
 
@@ -28,8 +50,7 @@ export const activeSubscriptionStorageKey = "focuslensActiveSubscription.v1";
 
 export function getPlanPrice(plan, billingCycle) {
   if (billingCycle !== "yearly") return plan.monthlyPrice;
-  const yearlyPrices = { free: 0, plus: 1430.4, family: 2870.4 };
-  return yearlyPrices[plan.id] ?? Math.round(plan.monthlyPrice * 12 * 0.8);
+  return Math.round(plan.monthlyPrice * 12 * (100 - yearlyDiscountPercent) / 100);
 }
 
 export function readPlanSelection() {
