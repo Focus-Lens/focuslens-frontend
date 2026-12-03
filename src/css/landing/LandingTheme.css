@@ -1,0 +1,235 @@
+.landing-home-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.landing-theme-switch {
+  --theme-track-width: 64px;
+  --theme-thumb-size: 26px;
+  --theme-thumb-inset: 5px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: calc(var(--theme-track-width) + 2px);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.landing-theme-switch:focus-visible {
+  outline: 2px solid #8545f4;
+  outline-offset: 3px;
+}
+
+.landing-theme-track {
+  position: relative;
+  display: block;
+  width: var(--theme-track-width);
+  height: calc(var(--theme-thumb-size) + 2 * var(--theme-thumb-inset));
+  overflow: hidden;
+  border-radius: inherit;
+  color: #fff;
+  background: linear-gradient(160deg, #a472ff, #7432e2);
+  box-shadow: inset 0 2px 5px #43188c45;
+  transition: transform 130ms ease-out;
+}
+
+.landing-theme-track::before {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #a789d6;
+  border-radius: inherit;
+  background: linear-gradient(160deg, #593b89, #392459);
+  box-shadow: inset 0 3px 6px #22123666;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  content: "";
+}
+
+.landing-theme-switch:active .landing-theme-track { transform: scale(.96); }
+.landing-theme-switch[aria-checked="true"] .landing-theme-track::before { opacity: 1; }
+
+.landing-theme-day,
+.landing-theme-stars,
+.landing-theme-thumb {
+  position: absolute;
+  display: block;
+  fill: currentColor;
+}
+
+.landing-theme-day {
+  inset: 50% 4px auto auto;
+  width: 28px;
+  translate: 0 -50%;
+  color: #f5ebff;
+  transition: opacity 180ms ease, transform 280ms ease;
+}
+
+.landing-theme-stars {
+  inset: 8px auto auto 8px;
+  width: 21px;
+  color: #c6ff33;
+  opacity: 0;
+  transform: translateX(8px) scale(.65);
+  transition: opacity 150ms ease, transform 280ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.landing-theme-thumb {
+  inset: var(--theme-thumb-inset) auto auto var(--theme-thumb-inset);
+  width: var(--theme-thumb-size);
+  height: var(--theme-thumb-size);
+  color: #ffe38a;
+  transition: transform 360ms cubic-bezier(.22, 1, .36, 1), color 260ms ease;
+}
+
+.landing-theme-disc {
+  r: 8.5px;
+  transition: r 280ms ease;
+}
+
+.landing-theme-sun-rays {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: opacity 150ms ease;
+}
+
+.landing-theme-moon-cutout {
+  transform: translate(-26px, -14px);
+  transition: transform 320ms cubic-bezier(.4, 0, .25, 1);
+}
+
+.landing-theme-switch[aria-checked="true"] .landing-theme-day { opacity: 0; transform: translate(4px, 4px); }
+.landing-theme-switch[aria-checked="true"] .landing-theme-thumb {
+  color: #fff;
+  transform: translateX(calc(var(--theme-track-width) - var(--theme-thumb-size) - 2 * var(--theme-thumb-inset)));
+}
+.landing-theme-switch[aria-checked="true"] .landing-theme-disc { r: 14px; }
+.landing-theme-switch[aria-checked="true"] .landing-theme-sun-rays { opacity: 0; }
+.landing-theme-switch[aria-checked="true"] .landing-theme-moon-cutout { transform: translate(0); }
+.landing-theme-switch[aria-checked="true"] .landing-theme-stars { opacity: 1; transform: none; transition-delay: 115ms; }
+
+@media (min-width: 901px) and (max-width: 1120px) {
+  .landing-home .landing-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 18px;
+  }
+  .landing-home .landing-nav { justify-content: center; gap: clamp(14px, 2vw, 25px); }
+  .landing-home .landing-header-actions { gap: 8px; }
+  .landing-home .landing-header-actions .landing-button { min-width: 88px; padding-inline: 14px; }
+  .landing-home .landing-account-name { max-width: 82px; }
+}
+
+.landing-home[data-theme="dark"] {
+  --landing-canvas: #14101d;
+  --landing-surface: #20172e;
+  --landing-raised: #2b203d;
+  --landing-border: #4c3c61;
+  --landing-ink: #f8f2ff;
+  --landing-muted: #c8bbd7;
+  --landing-accent: #d0b1ff;
+  --landing-highlight: #c6ff33;
+  color-scheme: dark;
+  color: var(--landing-ink);
+  background-color: var(--landing-canvas);
+}
+
+.landing-home[data-theme="dark"] :is(.landing-header, .landing-story, .parent-conversation, .landing-pricing, .landing-final-cta-wrap, .landing-footer) {
+  color: var(--landing-ink);
+  background-color: var(--landing-canvas);
+}
+
+.landing-home[data-theme="dark"] .landing-header { box-shadow: 0 4px 18px #08050c88; }
+.landing-home[data-theme="dark"] #how-it-works .landing-story-intro {
+  padding-inline: clamp(24px, 5vw, 48px);
+}
+
+.landing-home[data-theme="dark"] .landing-story-intro h2 {
+  color: var(--landing-ink);
+}
+
+.landing-home[data-theme="dark"] .landing-hero { background-color: #201531; }
+.landing-home[data-theme="dark"] .landing-hero-light { opacity: .55; background: radial-gradient(ellipse at 76% 51%, #7042a5 0%, #3b225eaa 29%, transparent 58%); }
+.landing-home[data-theme="dark"] .landing-waves { mix-blend-mode: soft-light; opacity: .55; }
+.landing-home[data-theme="dark"] .landing-art-frames { clip-path: inset(2px); }
+.landing-home[data-theme="dark"] .landing-showcase-stage::before { background: radial-gradient(circle, #42286a 0%, #211730 51%, transparent 73%); }
+.landing-home[data-theme="dark"] .landing-benefits { background: linear-gradient(160deg, #411d75, #231334 85%); }
+.landing-home[data-theme="dark"] .focus-distractions { background: linear-gradient(145deg, #251539, #40206e); }
+.landing-home[data-theme="dark"] .landing-faq { background: linear-gradient(150deg, #391b62, #1b102b); }
+.landing-home[data-theme="dark"] .parent-laptop-frame { mix-blend-mode: normal; }
+
+.landing-home[data-theme="dark"] :is(.reasons-to-return, .landing-final-cta, .landing-plan-card, .landing-pricing-toggle, .landing-account-dropdown, .landing-mobile-menu-toggle) {
+  background: var(--landing-surface);
+  border-color: var(--landing-border);
+}
+.landing-home[data-theme="dark"] .landing-plan-card.is-recommended { border-color: #a674fa; }
+.landing-home[data-theme="dark"] .landing-pricing-toggle-thumb { background: #7436dc; }
+.landing-home[data-theme="dark"] :is(.landing-pricing-discount, .landing-plan-features svg, .landing-account-avatar) {
+  background: #392653;
+  color: var(--landing-accent);
+}
+
+.landing-home[data-theme="dark"] :is(.landing-showcase-copy h3, .parent-conversation-header h2, .parent-conversation-prompt > p:last-child, .reasons-to-return-copy h2, .landing-pricing-heading h2, .landing-plan-title h3, .landing-plan-price strong, .landing-final-cta-copy h2, .landing-footer-brand > span, .landing-footer-column h2, .landing-account-trigger, .landing-account-dropdown a, .landing-account-dropdown button) {
+  color: var(--landing-ink);
+}
+
+.landing-home[data-theme="dark"] :is(.landing-description, .student-journey-subtitle, .landing-showcase-copy > p:last-child, .parent-conversation-subtitle, .reasons-to-return-description, .landing-pricing-subtitle, .landing-plan-title p, .landing-plan-price > .rolling-price-billing, .rolling-price-unit, .landing-plan-features li, .landing-final-cta-description, .landing-footer-brand-block p, .landing-footer-column a, .landing-footer-bottom) {
+  color: var(--landing-muted);
+}
+
+.landing-home[data-theme="dark"] :is(.landing-eyebrow, .landing-title-accent, .landing-student-link, .landing-story-eyebrow, .landing-story-intro h2 span, .parent-conversation-eyebrow, .parent-conversation-header h2 span, .reasons-to-return-eyebrow, .reasons-to-return-copy h2 span, .landing-pricing-eyebrow, .landing-pricing-heading h2 span, .landing-pricing-preview, .landing-pricing-toggle button[data-active="false"], .landing-final-cta-eyebrow, .landing-final-cta-copy h2 span + span, .landing-final-cta-student, .landing-footer-column a:hover) {
+  color: var(--landing-accent);
+}
+
+.landing-home[data-theme="dark"] :is(.landing-button--light, .landing-plan-cta.is-free, .landing-account-trigger:hover, .landing-account-dropdown a:hover, .landing-account-dropdown button:hover) {
+  color: var(--landing-accent);
+  border-color: var(--landing-border);
+  background: var(--landing-raised);
+  box-shadow: none;
+}
+.landing-home[data-theme="dark"] .landing-footer-bottom { border-color: var(--landing-border); }
+.landing-home[data-theme="dark"] .landing-footer-socials {
+  --footer-social-ink: var(--landing-accent);
+  --footer-social-active-ink: var(--landing-highlight);
+  --footer-social-active-bg: var(--landing-raised);
+}
+.landing-home[data-theme="dark"] .landing-nav > a:hover { color: var(--landing-highlight); }
+.landing-home[data-theme="dark"] .landing-theme-switch:focus-visible { outline-color: var(--landing-highlight); }
+.landing-home[data-theme="dark"] .landing-mobile-menu-toggle span { background: var(--landing-accent); }
+
+@media (max-width: 900px) {
+  .landing-home[data-theme="dark"] .landing-nav.is-open { background: var(--landing-surface); border-color: var(--landing-border); }
+  .landing-home[data-theme="dark"] :is(.landing-nav > a, .landing-mobile-actions > button, .landing-mobile-actions > a:not(.landing-button)) { color: var(--landing-ink); }
+  .landing-home[data-theme="dark"] .landing-nav > a:hover { color: var(--landing-accent); background: var(--landing-raised); }
+  .landing-home[data-theme="dark"] .landing-nav.is-open .landing-mobile-actions { border-color: var(--landing-border); }
+}
+
+@media (max-width: 760px) {
+  .landing-home[data-theme="dark"] .landing-hero-light { background: radial-gradient(ellipse at 50% 76%, #69429b, #3b225eaa 23%, transparent 47%); }
+  .landing-home[data-theme="dark"] .landing-showcase-stage { background: linear-gradient(var(--landing-canvas) 0 92%, transparent); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-home,
+  .landing-home :is(.landing-header, .landing-hero, .landing-story, .parent-conversation, .reasons-to-return, .landing-pricing, .landing-final-cta-wrap, .landing-final-cta, .landing-footer) {
+    transition: background-color 320ms ease, color 320ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-theme-track,
+  .landing-theme-track::before,
+  .landing-theme-day,
+  .landing-theme-stars,
+  .landing-theme-thumb,
+  .landing-theme-disc,
+  .landing-theme-sun-rays,
+  .landing-theme-moon-cutout { transition: none; }
+  .landing-theme-switch:active .landing-theme-track { transform: none; }
+}

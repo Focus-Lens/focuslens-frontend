@@ -51,32 +51,37 @@ function PriceDigit({ digit, ones, billingCycle }) {
   );
 }
 
-export default function RollingPlanPrice({ plan, billingCycle, className }) {
+export default function RollingPlanPrice({ plan, billingCycle, className, arabic = false }) {
   const yearly = billingCycle === "yearly";
   const free = plan.monthlyPrice === 0;
-  const yearlyPrice = getPlanPrice(plan, "yearly");
-  const rate = priceFormat.format(yearly ? Math.round(yearlyPrice / 12) : plan.monthlyPrice);
-  const yearlyTotal = priceFormat.format(yearlyPrice);
+  const monthlyPrice = getPlanPrice(plan, billingCycle);
+  const rate = priceFormat.format(monthlyPrice);
+  const yearlyTotal = priceFormat.format(monthlyPrice * 12);
   const monthlyTotal = priceFormat.format(plan.monthlyPrice * 12);
-  const monthlyNote = `Billed monthly · ${monthlyTotal} EGP over 12 months`;
-  const yearlyNote = `Billed yearly · ${yearlyTotal} EGP/year`;
-  const comparison = `vs ${monthlyTotal} EGP over 12 monthly payments`;
+  const currency = arabic ? "جنيه" : "EGP";
+  const monthlyNote = arabic ? `الدفع كل شهر · ${monthlyTotal} جنيه في 12 شهر` : `Billed monthly · ${monthlyTotal} EGP over 12 months`;
+  const yearlyNote = arabic ? "الدفع كل شهر · اشتراك لمدة 12 شهر" : "Billed monthly · 12-month commitment";
+  const comparison = arabic
+    ? `${yearlyTotal} جنيه في السنة بدل ${monthlyTotal} جنيه بالسعر الشهري`
+    : `${yearlyTotal} EGP/year vs ${monthlyTotal} EGP at the monthly rate`;
 
   return (
     <div className={className}>
       <strong>
-        <span className="rolling-price-accessible">{yearly && !free ? "About " : ""}{rate} EGP per month</span>
+        <span className="rolling-price-accessible">{arabic ? `${rate} جنيه في الشهر` : `${rate} EGP per month`}</span>
         <span className="rolling-price-amount" aria-hidden="true">
-          {Array.from(rate, (digit, index) => {
-            const place = rate.length - 1 - index;
-            return digit === "," ? <span key={place}>,</span>
-              : <PriceDigit key={place} digit={digit} ones={place === 0} billingCycle={billingCycle} />;
-          })}
-          <span className="rolling-price-currency">EGP</span>
-          <span className="rolling-price-unit"> / month</span>
+          <bdi dir="ltr">
+            {Array.from(rate, (digit, index) => {
+              const place = rate.length - 1 - index;
+              return digit === "," ? <span key={place}>,</span>
+                : <PriceDigit key={place} digit={digit} ones={place === 0} billingCycle={billingCycle} />;
+            })}
+          </bdi>
+          <span className="rolling-price-currency">{currency}</span>
+          <span className="rolling-price-unit">{arabic ? " / شهر" : " / month"}</span>
         </span>
       </strong>
-      {free ? <span className="rolling-price-billing">No payment required</span> : (
+      {free ? <span className="rolling-price-billing">{arabic ? "من غير دفع" : "No payment required"}</span> : (
         <span className="rolling-price-billing">
           <span className="rolling-price-accessible">{yearly ? `${yearlyNote}, ${comparison}` : monthlyNote}</span>
           <span aria-hidden="true" className={yearly ? "" : "is-visible"}>{monthlyNote}</span>

@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: #fff;
+  background: var(--site-dark-surface, #fff);
   animation: focus-splash-fade-in 300ms ease-out both;
 }
 

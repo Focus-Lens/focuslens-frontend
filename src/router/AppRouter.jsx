@@ -55,6 +55,7 @@ import LandingPage from "../pages/landing/LandingPage";
 import LandingFaqPage from "../pages/landing/LandingFaqPage";
 import LandingCompatibilityPage from "../pages/landing/LandingCompatibilityPage";
 import GettingStartedGuidePage from "../pages/landing/GettingStartedGuidePage";
+import SitePreferenceControls from "../components/ui/SitePreferenceControls";
 
 function RequireAuth({ children }) {
   const { isAuthenticated, loading } = useAuth();
@@ -87,7 +88,8 @@ function ScrollToTopOnRouteChange() {
           return;
         }
         const headerHeight = document.querySelector(".landing-header, .guide-header")?.getBoundingClientRect().height || 0;
-        const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerHeight);
+        const anchor = target.parentElement?.matches(".landing-fold") ? target.parentElement : target;
+        const top = Math.max(0, window.scrollY + anchor.getBoundingClientRect().top - headerHeight);
         window.scrollTo({ top, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       });
       return () => window.cancelAnimationFrame(frame);
@@ -97,6 +99,15 @@ function ScrollToTopOnRouteChange() {
   }, [pathname, hash]);
 
   return null;
+}
+
+const inlinePreferencePaths = new Set(["/", "/privacy-policy", "/terms-of-use"]);
+
+function SitePreferencesDock() {
+  const { pathname } = useLocation();
+  if (inlinePreferencePaths.has(pathname.toLowerCase().replace(/\/$/, "") || "/")) return null;
+
+  return <div className="site-preference-dock"><SitePreferenceControls /></div>;
 }
 
 export default function AppRouter() {
@@ -212,6 +223,7 @@ export default function AppRouter() {
 
         <Route path="*" element={<Navigate replace to="/" />} />
       </Routes>
+      <SitePreferencesDock />
     </BrowserRouter>
   );
 }

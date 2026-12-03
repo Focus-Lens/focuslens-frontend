@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -134,6 +135,7 @@ function buildChildSetupPayload(child) {
 }
 
 export default function InviteChild() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { user } = useAuth();
@@ -675,7 +677,7 @@ export default function InviteChild() {
                     className="invite-primary-button"
                     onClick={handleSendEmail}
                   >
-                    Send invitation
+                    {t("Send invitation")}
                   </button>
                 )}
               </div>

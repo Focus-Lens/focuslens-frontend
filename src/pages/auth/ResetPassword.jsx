@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
@@ -13,6 +14,7 @@ import { ChevronLeft } from "lucide-react";
 import "../../css/auth/ResetPassword.css";
 
 export default function ResetPassword() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const isAccountPasswordChange = location.pathname === "/change-password";
@@ -151,7 +153,7 @@ export default function ResetPassword() {
         </label>}
 
         <label className="password-field">
-          <span>New password</span>
+          <span>{t("New password")}</span>
 
           <div
             className={`password-input-wrap ${

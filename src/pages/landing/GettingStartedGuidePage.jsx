@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "./landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import brandMascot from "../../assets/logo.png";
@@ -134,6 +135,7 @@ const guideSteps = [
 ];
 
 export default function GettingStartedGuidePage() {
+  const { t } = useLandingLanguage();
   const [activeStep, setActiveStep] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const animationRef = useRef(0);
@@ -185,29 +187,29 @@ export default function GettingStartedGuidePage() {
   return (
     <main className="guide-page">
       <header className="guide-header">
-        <Link className="guide-brand" to="/" aria-label="FocusLens home">
+        <Link className="guide-brand" to="/" aria-label={t("FocusLens home")}>
           <img src={brandMascot} alt="" />
           <span>FocusLens</span>
         </Link>
-        <button className="guide-menu-toggle" type="button" aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={menuOpen} aria-controls="guide-navigation" onClick={() => setMenuOpen((open) => !open)}>
+        <button className="guide-menu-toggle" type="button" aria-label={t(menuOpen ? "Close navigation menu" : "Open navigation menu")} aria-expanded={menuOpen} aria-controls="guide-navigation" onClick={() => setMenuOpen((open) => !open)}>
           <span /><span /><span />
         </button>
-        <nav className={`guide-nav${menuOpen ? " is-open" : ""}`} id="guide-navigation" aria-label="Help navigation">
-          <a href="#guide-steps" onClick={(event) => { setMenuOpen(false); scrollToSteps(event); }}>Help</a>
-          <a className="guide-nav-button" href="#guide-steps" onClick={(event) => { setMenuOpen(false); scrollToSteps(event); }}>Start walkthrough</a>
-          <Link className="guide-nav-button" to="/" onClick={() => setMenuOpen(false)}>Back to FocusLens</Link>
+        <nav className={`guide-nav${menuOpen ? " is-open" : ""}`} id="guide-navigation" aria-label={t("Help navigation")}>
+          <a href="#guide-steps" onClick={(event) => { setMenuOpen(false); scrollToSteps(event); }}>{t("Help")}</a>
+          <a className="guide-nav-button" href="#guide-steps" onClick={(event) => { setMenuOpen(false); scrollToSteps(event); }}>{t("Start walkthrough")}</a>
+          <Link className="guide-nav-button" to="/" onClick={() => setMenuOpen(false)}>{t("Back to FocusLens")}</Link>
         </nav>
       </header>
 
       <section className="guide-hero">
         <div className="guide-hero-inner">
           <div className="guide-hero-copy">
-            <p className="guide-eyebrow">FOCUSLENS HELP</p>
-            <h1>Get started.<br />Get connected.</h1>
-            <p className="guide-hero-description">Set up your child’s profile, send a private invitation, and guide them toward their first study session.</p>
+            <p className="guide-eyebrow">{t("FOCUSLENS HELP")}</p>
+            <h1>{t("Get started.")}<br />{t("Get connected.")}</h1>
+            <p className="guide-hero-description">{t("Set up your child’s profile, send a private invitation, and guide them toward their first study session.")}</p>
             <div className="guide-hero-actions">
-              <a className="guide-primary-button" href="#guide-steps" onClick={scrollToSteps}>Start the walkthrough</a>
-              <a className="guide-secondary-button" href="https://drive.google.com/file/d/1eZACzuLn4kcdwIiAENCtuodBElsjxKjT/view" target="_blank" rel="noreferrer">Watch the video</a>
+              <a className="guide-primary-button" href="#guide-steps" onClick={scrollToSteps}>{t("Start the walkthrough")}</a>
+              <a className="guide-secondary-button" href="https://drive.google.com/file/d/1eZACzuLn4kcdwIiAENCtuodBElsjxKjT/view" target="_blank" rel="noreferrer">{t("Watch the video")}</a>
             </div>
           </div>
           <img className="guide-hero-mascot" src={guideMascot} alt="FocusLens mascot with an open book" />
@@ -216,15 +218,15 @@ export default function GettingStartedGuidePage() {
 
       <section className="guide-before" id="before-you-begin">
         <div className="guide-section-inner">
-          <h2>Before you begin</h2>
+          <h2>{t("Before you begin")}</h2>
           <div className="guide-prep-grid">
             <article className="guide-prep-card">
-              <h3>On your computer</h3>
-              <p>Sign in to your parent account.<br />Have the child’s email address ready if you plan to send an email invitation.</p>
+              <h3>{t("On your computer")}</h3>
+              <p>{t("Sign in to your parent account.")}<br />{t("Have the child’s email address ready if you plan to send an email invitation.")}</p>
             </article>
             <article className="guide-prep-card">
-              <h3>On your child’s phone</h3>
-              <p>Have FocusLens and access to the student’s email ready for creation and verification.</p>
+              <h3>{t("On your child’s phone")}</h3>
+              <p>{t("Have FocusLens and access to the student’s email ready for creation and verification.")}</p>
             </article>
           </div>
         </div>
@@ -232,28 +234,28 @@ export default function GettingStartedGuidePage() {
 
       <section className="guide-steps-section" id="guide-steps">
         <div className="guide-section-inner">
-          <h2>Follow along, step by step.</h2>
-          <p className="guide-steps-intro">Choose a chapter or use Next step. The guide shows the sequence; your account details stay in the app.</p>
+          <h2>{t("Follow along, step by step.")}</h2>
+          <p className="guide-steps-intro">{t("Choose a chapter or use Next step. The guide shows the sequence; your account details stay in the app.")}</p>
           <div className="guide-stepper">
-            <aside className="guide-stepper-sidebar" aria-label="Guide chapters">
-              <p>IN THIS GUIDE</p>
+            <aside className="guide-stepper-sidebar" aria-label={t("Guide chapters")}>
+              <p>{t("IN THIS GUIDE")}</p>
               {guideSteps.map((step, index) => (
                 <button className={activeStep === index ? "is-active" : ""} key={step.title} type="button" aria-current={activeStep === index ? "step" : undefined} onClick={() => setActiveStep(index)}>
-                  {step.title}
+                  {t(step.title)}
                 </button>
               ))}
             </aside>
             <article className={`guide-step-content${guideSteps[activeStep].image ? " has-image" : ""}`} aria-live="polite" key={activeStep}>
               <header className="guide-step-heading">
-                <p className="guide-step-audience">{guideSteps[activeStep].audience}</p>
-                <h3>{guideSteps[activeStep].heading}</h3>
+                <p className="guide-step-audience">{t(guideSteps[activeStep].audience)}</p>
+                <h3>{t(guideSteps[activeStep].heading)}</h3>
               </header>
               <div className="guide-step-copy">
-                <p className="guide-step-description">{guideSteps[activeStep].description}</p>
+                <p className="guide-step-description">{t(guideSteps[activeStep].description)}</p>
                 <ul>
-                  {guideSteps[activeStep].points.map((point) => <li key={point}>{point}</li>)}
+                  {guideSteps[activeStep].points.map((point) => <li key={point}>{t(point)}</li>)}
                 </ul>
-                {guideSteps[activeStep].note && <p className="guide-step-note">{guideSteps[activeStep].note}</p>}
+                {guideSteps[activeStep].note && <p className="guide-step-note">{t(guideSteps[activeStep].note)}</p>}
 
               </div>
               {guideSteps[activeStep].image && (activeStep === 3 || activeStep === 4 || activeStep === 5 || activeStep === 6 ? (
@@ -272,8 +274,8 @@ export default function GettingStartedGuidePage() {
                 </div>
               ))}
               <div className={`guide-step-controls${activeStep > 0 ? " has-previous" : ""}`}>
-                {activeStep > 0 && <button className="guide-prev" type="button" onClick={() => setActiveStep((step) => Math.max(0, step - 1))}>Previous</button>}
-                <button className="guide-next" type="button" onClick={() => setActiveStep((step) => step === guideSteps.length - 1 ? 0 : step + 1)}>{activeStep === guideSteps.length - 1 ? "Start again" : "Next step"}</button>
+                {activeStep > 0 && <button className="guide-prev" type="button" onClick={() => setActiveStep((step) => Math.max(0, step - 1))}>{t("Previous")}</button>}
+                <button className="guide-next" type="button" onClick={() => setActiveStep((step) => step === guideSteps.length - 1 ? 0 : step + 1)}>{t(activeStep === guideSteps.length - 1 ? "Start again" : "Next step")}</button>
               </div>
             </article>
           </div>
@@ -282,23 +284,23 @@ export default function GettingStartedGuidePage() {
 
       <section className="guide-help-section" aria-labelledby="guide-help-title">
         <div className="guide-help-inner">
-          <h2 id="guide-help-title">Need a hand?</h2>
+          <h2 id="guide-help-title">{t("Need a hand?")}</h2>
           <div className="guide-help-grid">
             <article className="guide-help-card">
-              <h3>I’d rather my child set up the profile.</h3>
-              <p>Choose “The child will set up their own profile”, then send the private setup link.</p>
+              <h3>{t("I’d rather my child set up the profile.")}</h3>
+              <p>{t("Choose “The child will set up their own profile”, then send the private setup link.")}</p>
             </article>
             <article className="guide-help-card">
-              <h3>The invitation is still pending.</h3>
-              <p>Your child needs to activate it and approve sharing. Check the recipient email, then use Resend invitation if needed.</p>
+              <h3>{t("The invitation is still pending.")}</h3>
+              <p>{t("Your child needs to activate it and approve sharing. Check the recipient email, then use Resend invitation if needed.")}</p>
             </article>
             <article className="guide-help-card">
-              <h3>My child already has an account.</h3>
-              <p>They can sign in and review the parent connection request. The student app also offers a way to invite a parent.</p>
+              <h3>{t("My child already has an account.")}</h3>
+              <p>{t("They can sign in and review the parent connection request. The student app also offers a way to invite a parent.")}</p>
             </article>
             <article className="guide-help-card">
-              <h3>Why can’t I see study data yet?</h3>
-              <p>Study data appears after activation and sharing approval. An invitation alone does not make the connection active.</p>
+              <h3>{t("Why can’t I see study data yet?")}</h3>
+              <p>{t("Study data appears after activation and sharing approval. An invitation alone does not make the connection active.")}</p>
             </article>
           </div>
         </div>

@@ -31,7 +31,7 @@
 
 .send-setup-link-title {
   margin: 0;
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   font-family: "Nunito";
   font-size: 32px;
   font-weight: 700;
@@ -45,7 +45,7 @@
 
 .send-setup-link-subtitle {
   margin: 7px 0 27px;
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
   font-family: "Nunito";
   font-size: 14px;
   font-weight: 400;
@@ -58,7 +58,7 @@
 
 .send-setup-link-heading {
   margin: 0 0 25px;
-  color: #242428;
+  color: var(--site-dark-ink, #242428);
   font-family: "Nunito";
   font-size: 24px;
   font-weight: 500;
@@ -76,10 +76,10 @@
 .setup-link-methods button {
   min-height: 42px;
   padding: 8px 14px;
-  border: 1px solid #e2e2e8;
+  border: 1px solid var(--site-dark-border, #e2e2e8);
   border-radius: 22px;
-  background: #f4f4f6;
-  color: #34343b;
+  background: var(--site-dark-raised, #f4f4f6);
+  color: var(--site-dark-ink, #34343b);
   font-family: inherit;
   font-size: 14px;
   cursor: pointer;
@@ -89,7 +89,7 @@
 .setup-link-methods button.active {
   border-color: #91cf00;
   background: #91cf00;
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
 }
 
 /* =========================
@@ -102,11 +102,11 @@
 
 .send-setup-link-page .field.setup-link-email-field,
 .send-setup-link-page .field.setup-link-email-field input {
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 .send-setup-link-page .field.setup-link-email-field legend {
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 /* The shared input rule offsets text upward; center the read-only link here. */
@@ -120,7 +120,7 @@
 
 .send-setup-link-hint {
   margin: 13px 0 24px;
-  color: #60616d;
+  color: var(--site-dark-muted, #60616d);
   font-family: "Nunito";
   font-size: 13px;
   font-weight: 400;
@@ -137,11 +137,11 @@
 }
 
 .send-setup-link-error {
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
 }
 
 .send-setup-link-success {
-  color: #15803d;
+  color: var(--site-dark-success, #15803d);
 }
 
 /* =========================
@@ -153,14 +153,14 @@
   box-sizing: border-box;
   padding: 25px 24px 22px;
   border-radius: 25px;
-  background: #eee3ff;
+  background: var(--site-dark-tint, #eee3ff);
   text-align: left;
 }
 
 .send-setup-link-notice b {
   display: block;
   margin: 0 0 17px;
-  color: #7130d8;
+  color: var(--site-dark-accent, #7130d8);
   font-family: "Nunito";
   font-size: 15px;
   font-weight: 500;
@@ -169,7 +169,7 @@
 
 .send-setup-link-notice p {
   margin: 0 0 12px;
-  color: #292933;
+  color: var(--site-dark-ink, #292933);
   font-family: "Nunito";
   font-size: 15px;
   font-weight: 400;
@@ -178,7 +178,7 @@
 
 .send-setup-link-notice p:last-child {
   margin-bottom: 0;
-  color: #686874;
+  color: var(--site-dark-muted, #686874);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -212,8 +212,8 @@
   border: 1px solid #7d39eb;
   border-radius: 28px;
 
-  background: #ffffff;
-  color: #7d39eb;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-accent, #7d39eb);
 
   cursor: pointer;
 
@@ -223,7 +223,7 @@
 }
 
 .send-setup-link-back:hover {
-  background: #faf7ff;
+  background: var(--site-dark-surface, #faf7ff);
 }
 
 .send-setup-link-back svg {
@@ -284,7 +284,7 @@
 
 .send-setup-link-expiry {
   margin: 27px 0 0;
-  color: #60616d;
+  color: var(--site-dark-muted, #60616d);
   font-family: "Nunito";
   font-size: 13px;
   font-weight: 400;
@@ -292,27 +292,27 @@
   text-align: center;
 }
 .setup-link-field {
-  background: #eeeeF2;
+  background: var(--site-dark-raised, #eeeeF2);
   border: 1px solid #8c8c98;
   border-radius: 28px;
 }
 
 .setup-link-field input {
   background: transparent;
-  color: #626270;
+  color: var(--site-dark-muted, #626270);
   font-size: 15px;
 }
 
 .setup-link-field legend {
-  background: #eeeeF2;
-  color: #60616d;
+  background: var(--site-dark-raised, #eeeeF2);
+  color: var(--site-dark-muted, #60616d);
   font-size: 12px;
 }
 
 .setup-link-readonly-field,
 .setup-link-readonly-field input,
 .setup-link-readonly-field legend {
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 /* =========================

@@ -1,0 +1,319 @@
+.landing-hero {
+  isolation: isolate;
+}
+
+.landing-hero-light {
+  position: absolute;
+  z-index: 0;
+  inset: -48px 0;
+  background: radial-gradient(ellipse at 76% 51%, #fff 0, #f9f4ff9c 24%, #fff0 52%);
+  pointer-events: none;
+}
+
+.landing-page:not([data-scroll-craft="ready"]) .landing-hero [data-sc-parallax] {
+  transform: none !important;
+}
+
+.parent-study-signal {
+  display: none;
+}
+
+.landing-page[data-scroll-craft="ready"] .parent-conversation {
+  --handoff-settle: clamp(0, calc((var(--sc-p, .7) - .24) * 4.2), 1);
+  --handoff-path: clamp(0, calc((var(--sc-p, .7) - .43) * 4.8), 1);
+  --handoff-visible: clamp(0, min(calc((var(--sc-p, .7) - .43) * 26), calc((.75 - var(--sc-p, .7)) * 12)), 1);
+  --handoff-glint: clamp(0, min(calc((var(--sc-p, .7) - .56) * 13), calc((.8 - var(--sc-p, .7)) * 9)), 1);
+  --handoff-slide: 34px;
+  --handoff-rise: 52px;
+}
+
+.landing-page[data-scroll-craft="ready"] .parent-laptop {
+  transform: translateY(calc((1 - var(--handoff-settle)) * -24px));
+}
+
+.landing-page[data-scroll-craft="ready"] .parent-phone {
+  transform:
+    translate(calc((var(--handoff-settle) - 1) * var(--handoff-slide)), calc((1 - var(--handoff-settle)) * var(--handoff-rise)))
+    rotate(calc(-6deg - (1 - var(--handoff-settle)) * 7deg));
+}
+
+.landing-page[data-scroll-craft="ready"] .parent-study-signal {
+  display: block;
+  position: absolute;
+  z-index: 3;
+  top: 61%;
+  left: 16%;
+  width: 26%;
+  height: 2px;
+  opacity: var(--handoff-visible);
+  transform: rotate(-21deg);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.parent-study-signal::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ac7df100, #8c45eeba 40%, #7934e4);
+  transform: scaleX(var(--handoff-path));
+  transform-origin: left center;
+  content: "";
+}
+
+.parent-study-signal > span {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--handoff-path) * 100%));
+}
+
+.parent-study-signal > span::before {
+  position: absolute;
+  top: -3px;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #fff;
+  border-radius: 50%;
+  background: #7934e4;
+  box-shadow: 0 2px 10px #7532de75;
+  content: "";
+}
+
+.landing-page[data-scroll-craft="ready"] .parent-laptop-screen::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #9150ed9c, inset 0 0 20px #9857ed35;
+  opacity: var(--handoff-glint);
+  pointer-events: none;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-home[data-scroll-craft="ready"] .landing-fold {
+    --fold-rate: .66;
+    --fold-depth: min(48svh, 420px, var(--fold-next-height, 0px));
+    --fold-shadow: 0 -16px 26px -18px rgb(44 22 81 / 42%);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-home[data-scroll-craft="ready"][data-theme="dark"] .landing-fold {
+    --fold-shadow: 0 -16px 26px -18px rgb(5 2 12 / 84%);
+  }
+
+  .landing-home[data-scroll-craft="ready"]:not([data-measuring-folds]) .landing-fold[data-sc-act] > :first-child {
+    translate: 0 clamp(
+      0px,
+      calc((var(--sc-p, 0) - var(--fold-start)) * var(--fold-span) * var(--fold-rate)),
+      var(--fold-depth)
+    );
+  }
+
+  .landing-home[data-scroll-craft="ready"]:not([data-measuring-folds]) .landing-fold[data-sc-act] > :first-child:has(:focus-visible) {
+    translate: none;
+  }
+
+  .landing-home[data-scroll-craft="ready"] .landing-fold + .landing-fold > :first-child {
+    box-shadow: var(--fold-shadow);
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefits-illustrations {
+    --feature-direction: 1;
+    --feature-travel: 88px;
+  }
+
+  .landing-page[dir="rtl"][data-scroll-craft="ready"] .landing-benefits-illustrations {
+    --feature-direction: -1;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration {
+    --feature-start: .08;
+    --feature-x: -46px;
+    --feature-tilt: -13deg;
+    --feature-progress: clamp(0, calc((var(--sc-p, .62) - var(--feature-start)) * 2.8), 1);
+    --feature-remaining: calc(1 - var(--feature-progress));
+    --feature-offset: calc(var(--feature-remaining) * var(--feature-remaining));
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration:nth-child(2) {
+    --feature-start: .17;
+    --feature-x: 0px;
+    --feature-tilt: 0deg;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration:nth-child(3) {
+    --feature-start: .26;
+    --feature-x: 46px;
+    --feature-tilt: 13deg;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    width: min(100%, 225px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+    background: radial-gradient(circle, #d3b0ff66, #ad71ff25 46%, transparent 71%);
+    opacity: var(--feature-progress);
+    scale: calc(.55 + .45 * var(--feature-progress));
+    pointer-events: none;
+    content: "";
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration > img {
+    opacity: calc(.42 + .58 * var(--feature-progress));
+    translate: calc(var(--feature-x) * var(--feature-offset) * var(--feature-direction)) calc(var(--feature-travel) * var(--feature-offset));
+    rotate: calc(var(--feature-tilt) * var(--feature-offset) * var(--feature-direction));
+    scale: calc(1 - .22 * var(--feature-offset));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-final-cta-art {
+    --cta-remaining: clamp(0, calc(1 - (var(--sc-p, .7) - .09) * 2.45), 1);
+    --cta-offset: calc(var(--cta-remaining) * var(--cta-remaining));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-final-cta-phone {
+    translate: calc(38px * var(--cta-offset)) calc(22px * var(--cta-offset));
+    rotate: calc(9deg * var(--cta-offset));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-final-cta-mascot {
+    translate: calc(-24px * var(--cta-offset)) calc(55px * var(--cta-offset));
+    scale: calc(1 - .16 * var(--cta-offset));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-scroll-heading > :is(p, h2) {
+    transition: opacity 320ms ease-out, translate 500ms cubic-bezier(.22,.75,.24,1);
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-scroll-heading > h2 {
+    transition-delay: 65ms;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-scroll-heading > h2 + p {
+    transition-delay: 120ms;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-scroll-heading:not(.sc-in) > :is(p, h2) {
+    opacity: .55;
+    translate: 0 18px;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-icon {
+    transition: opacity 300ms ease, translate 460ms cubic-bezier(.22,.75,.24,1);
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-card:not(.sc-in):not(:focus-within) .landing-benefit-icon {
+    opacity: .45;
+    translate: 0 18px;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .focus-distractions-art img {
+    translate: 0 calc((.5 - var(--sc-p, .5)) * 54px);
+  }
+
+  .landing-page[data-scroll-craft="ready"] .reasons-to-return {
+    --return-entry: .14;
+    --return-spread: 46px;
+    --return-travel: 66px;
+    --return-progress: clamp(0, calc((var(--sc-p, .6) - var(--return-entry)) * 2.65), 1);
+    --return-offset: calc((1 - var(--return-progress)) * (1 - var(--return-progress)));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .return-phone--missions {
+    translate: calc(-1 * var(--return-spread) * var(--return-offset)) calc(var(--return-travel) * var(--return-offset));
+    rotate: calc(-9deg * var(--return-offset));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .return-phone--levels {
+    translate: calc(var(--return-spread) * var(--return-offset)) calc(var(--return-travel) * .55 * var(--return-offset));
+    rotate: calc(9deg * var(--return-offset));
+  }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .landing-benefit-card:nth-child(3n + 2) .landing-benefit-icon { transition-delay: 60ms; }
+  .landing-benefit-card:nth-child(3n) .landing-benefit-icon { transition-delay: 120ms; }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .landing-page[data-scroll-craft="ready"] .reasons-to-return {
+    --return-entry: .29;
+    --return-spread: 12px;
+    --return-travel: 34px;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .focus-distractions-art img {
+    translate: 0 calc((.5 - var(--sc-p, .5)) * 24px);
+  }
+}
+
+@media (max-width: 760px) {
+  .landing-home[data-scroll-craft="ready"] .landing-fold {
+    --fold-rate: .6;
+    --fold-depth: min(44svh, 280px, var(--fold-next-height, 0px));
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefits-illustrations {
+    --feature-travel: 52px;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .landing-benefit-illustration:nth-child(n) {
+    --feature-start: .12;
+    --feature-x: 0px;
+    --feature-tilt: 0deg;
+  }
+
+  .landing-hero-light {
+    --compact-travel: -18px;
+    background: radial-gradient(ellipse at 50% 76%, #fff 0, #f9f4ff9c 21%, #fff0 42%);
+  }
+
+  .landing-art-float { --compact-travel: -55px; }
+  .landing-wave--top { --compact-travel: 14px; }
+  .landing-wave--middle { --compact-travel: 26px; }
+  .landing-wave--bottom { --compact-travel: 42px; }
+
+  .landing-page[data-scroll-craft="ready"] .landing-hero [data-sc-parallax] {
+    transform: translateY(calc((var(--sc-p, .5) - .5) * var(--compact-travel))) !important;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .parent-conversation {
+    --handoff-slide: 15px;
+    --handoff-rise: 25px;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .parent-study-signal {
+    left: 20%;
+    width: 28%;
+  }
+
+  .parent-conversation .parent-phone {
+    left: 4%;
+    width: 21%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .landing-hero [data-sc-parallax] {
+    transform: none !important;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .parent-laptop {
+    transform: none;
+  }
+
+  .landing-page[data-scroll-craft="ready"] .parent-phone {
+    transform: rotate(-6deg);
+  }
+
+  .landing-page[data-scroll-craft="ready"] .parent-study-signal,
+  .landing-page[data-scroll-craft="ready"] .parent-laptop-screen::after {
+    display: none;
+  }
+}

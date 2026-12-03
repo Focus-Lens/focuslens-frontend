@@ -1,0 +1,147 @@
+:root[data-site-theme="light"] { color-scheme: light; }
+
+:root[data-site-theme="dark"] {
+  color-scheme: dark;
+  color: #f8f2ff;
+  background: #14101d;
+  --site-dark-canvas: #14101d;
+  --site-dark-surface: #20172e;
+  --site-dark-raised: #2b203d;
+  --site-dark-tint: #35234e;
+  --site-dark-border: #514163;
+  --site-dark-ink: #f8f2ff;
+  --site-dark-muted: #c8bbd7;
+  --site-dark-accent: #d0b1ff;
+  --site-dark-success: #9de6bd;
+  --site-dark-warning: #ffe296;
+  --site-dark-error: #ffb2b7;
+  --site-dark-info: #a7d9ff;
+  --site-dark-success-surface: #173c31;
+  --site-dark-warning-surface: #3a2e17;
+  --site-dark-error-surface: #43232f;
+  --site-dark-info-surface: #1e3248;
+  --focuslens-button-soft-gradient: linear-gradient(180deg, #38264e, #251a35 52%, #302142);
+  --focuslens-button-soft-hover-gradient: linear-gradient(180deg, #46305e, #352747 52%, #3b2853);
+  --focuslens-button-soft-border: #604b7a;
+  --focuslens-button-soft-shadow: 0 4px 12px #08050c33;
+  --focuslens-button-soft-text: var(--site-dark-accent);
+  --focuslens-button-danger-gradient: linear-gradient(180deg, #492430, #34202e 52%, #412330);
+  --focuslens-button-danger-hover-gradient: linear-gradient(180deg, #542a36, #41232f 52%, #4f2732);
+  --focuslens-button-danger-text: var(--site-dark-error);
+  --focuslens-button-danger-shadow: 0 4px 12px #08050c33;
+}
+
+[lang="ar-EG"] :is(.app-shell, .legal-page-shell, .landing-page, .guide-page, .waiting-page-shell, .invite-shell, .invitation-landing-page) {
+  font-family: "Alexandria Variable", Tahoma, sans-serif;
+}
+
+[lang="ar-EG"] :is(.auth-main, .legal-page, .guide-page, .landing-compatibility-page, .landing-faq-placeholder-page) :is(h1, h2, h3, p) {
+  letter-spacing: normal;
+}
+
+.site-preference-controls,
+.legal-policy-controls {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+.site-preference-dock {
+  position: fixed;
+  z-index: 1010;
+  inset-inline-end: 12px;
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  padding-inline: 7px;
+  border: 1px solid var(--site-dark-border, #e3d6f4);
+  border-radius: 14px;
+  background: var(--site-dark-surface, #fff);
+  box-shadow: 0 4px 18px #160b2026;
+}
+
+#root:has(.site-preference-dock) { padding-block-end: 60px; }
+
+.legal-page-shell .legal-policy-header {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 14px;
+}
+
+:root[dir="rtl"] .legal-toc-toggle { text-align: start; }
+
+:root[dir="rtl"] :is(.landing-full-faq-question, .guide-stepper-sidebar button, .landing-compatibility-mode-card) {
+  text-align: start;
+}
+
+:root[data-site-theme="dark"] :is(
+  .legal-policy-header, .legal-policy-nav.is-open, .legal-policy-menu-toggle,
+  .landing-page:not(.landing-home), .landing-page:not(.landing-home) .landing-header, .guide-page, .guide-header,
+  .landing-page:not(.landing-home) .landing-nav.is-open, .guide-nav.is-open,
+  .landing-footer, .landing-final-cta-wrap
+) {
+  background: var(--site-dark-canvas);
+  color: var(--site-dark-ink);
+  border-color: var(--site-dark-border);
+}
+
+:root[data-site-theme="dark"] :is(
+  .landing-faq-intro, .landing-faq-guide-cta, .landing-compatibility-hero, .landing-compatibility-modes,
+  .guide-hero, .guide-before, .guide-steps-section, .guide-help-section
+) {
+  background: var(--site-dark-surface);
+  color: var(--site-dark-ink);
+}
+
+:root[data-site-theme="dark"] :is(
+  .landing-full-faq-item, .landing-compatibility-experience-card, .landing-compatibility-mode-card,
+  .guide-prep-card, .guide-stepper-sidebar, .guide-step-content, .guide-help-card,
+  .landing-final-cta, .landing-account-dropdown, .guide-nav-button,
+  .legal-policy-back, .landing-page:not(.landing-home) .landing-button--light,
+  .landing-compatibility-menu-toggle, .guide-menu-toggle
+) {
+  background: var(--site-dark-raised);
+  border-color: var(--site-dark-border);
+  color: var(--site-dark-ink);
+}
+
+:root[data-site-theme="dark"] :is(
+  .landing-faq-placeholder-page h1, .landing-full-faq-section h2, .landing-faq-guide-cta h2,
+  .landing-compatibility-page :is(h1, h2, h3), .guide-page :is(h1, h2, h3),
+  .landing-full-faq-question, .landing-footer-brand > span, .landing-footer-column h2,
+  .landing-final-cta-copy h2 span:first-child, .guide-brand, .landing-account-trigger,
+  .landing-account-dropdown :is(a, button)
+) { color: var(--site-dark-ink); }
+
+:root[data-site-theme="dark"] :is(
+  .landing-faq-intro-description, .landing-full-faq-answer p, .landing-faq-guide-cta p,
+  .landing-compatibility-page section p, .guide-page p, .guide-step-copy li,
+  .landing-footer-brand-block p, .landing-footer-column a, .landing-footer-bottom,
+  .landing-final-cta-description
+) { color: var(--site-dark-muted); }
+
+:root[data-site-theme="dark"] :is(
+  .legal-policy-nav a, .landing-faq-intro-eyebrow, .landing-faq-jump a, .landing-full-faq-action, .landing-full-faq-back,
+  .landing-compatibility-page h2 span, .guide-stepper-sidebar button, .guide-prev,
+  .landing-final-cta-eyebrow, .landing-final-cta-copy h2 span + span, .landing-final-cta-student
+) { color: var(--site-dark-accent); }
+
+:root[data-site-theme="dark"] .landing-footer-socials {
+  --footer-social-ink: var(--site-dark-accent);
+  --footer-social-active-ink: #c6ff33;
+  --footer-social-active-bg: var(--site-dark-raised);
+}
+
+:root[data-site-theme="dark"] :is(.legal-policy-menu-toggle, .landing-compatibility-menu-toggle, .guide-menu-toggle) span {
+  background: var(--site-dark-accent);
+}
+
+@media (max-width: 900px) {
+  .legal-page-shell .legal-policy-header { grid-template-columns: 1fr auto; }
+  :root[dir="rtl"] .legal-page-shell .legal-policy-nav { inset-inline: auto 18px; }
+}
+
+@media (max-width: 390px) {
+  .site-preference-controls, .legal-policy-controls { gap: 5px; }
+  .legal-page-shell .legal-policy-header { padding-inline: 12px; gap: 0; }
+  .legal-policy-header .landing-brand { font-size: 18px; gap: 5px; }
+  .legal-policy-header .landing-brand img { width: 28px; height: 28px; }
+}

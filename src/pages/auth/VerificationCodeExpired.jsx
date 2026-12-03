@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
@@ -5,6 +6,7 @@ import { api } from "../../services/api";
 import "../../css/auth/ResetLinkExpired.css";
 
 export default function VerificationCodeExpired() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState("");
@@ -55,7 +57,7 @@ export default function VerificationCodeExpired() {
               </Button>
 
               <Button secondary to="/sign-in">
-                Back to sign in
+                {t("Back to sign in")}
               </Button>
             </div>
 

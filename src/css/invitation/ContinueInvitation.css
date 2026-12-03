@@ -17,7 +17,7 @@
       rgba(219, 255, 116, 0.14),
       transparent 34%
     ),
-    #ffffff;
+    var(--site-dark-surface, #ffffff);
 }
 
 .invitation-landing-main {
@@ -46,9 +46,9 @@
   align-items: center;
   justify-content: center;
 
-  border: 1px solid #e2e2e9;
+  border: 1px solid var(--site-dark-border, #e2e2e9);
   border-radius: 44px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 
   box-shadow:
     0 30px 55px rgba(91, 42, 170, 0.13),
@@ -59,7 +59,7 @@
 
 .continue-invitation-card h1 {
   margin: 0;
-  color: #1e1e1e;
+  color: var(--site-dark-ink, #1e1e1e);
   font-family: "Nunito", sans-serif;
   font-size: 32px;
   font-weight: 700;
@@ -71,7 +71,7 @@
   width: 602px;
   max-width: 100%;
   margin: 20px 0;
-  color: #595864;
+  color: var(--site-dark-muted, #595864);
   font-family: "Nunito", sans-serif;
   font-size: 16px;
   font-weight: 400;

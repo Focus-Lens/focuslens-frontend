@@ -32,7 +32,7 @@
 .reset-link-expired-title {
   margin: 0;
 
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   font-family: inherit;
   font-size: 29px;
   font-weight: 600;
@@ -46,7 +46,7 @@
 .reset-link-expired-subtitle {
   margin: 13px 0 28px;
 
-  color: #60616d;
+  color: var(--site-dark-muted, #60616d);
   font-family: inherit;
   font-size: 15px;
   font-weight: 400;
@@ -153,7 +153,7 @@
 
 .reset-link-expired-error {
   margin: 14px 0 0;
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
   font-size: 13px;
   line-height: 1.4;
 }

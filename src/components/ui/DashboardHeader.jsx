@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../../pages/landing/landingLanguage";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -42,6 +43,7 @@ const familyPreviewChildren = [
 ];
 
 export default function DashboardHeader({ activePage = "overview", previewData = null }) {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
@@ -252,7 +254,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
   return (
     <header className={`dashboard-header${childrenMenuOpen ? " children-selector-open" : ""}`}>
       {/* Logo */}
-      <Link to="/" className="dashboard-brand" aria-label="FocusLens home">
+      <Link to="/" className="dashboard-brand" aria-label={t("FocusLens home")}>
         <img src={logo} alt="FocusLens" />
         <span>FocusLens</span>
       </Link>
@@ -283,7 +285,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                   />
                 )}
 
-                <span>{item.label}</span>
+                <span>{t(item.label)}</span>
               </span>
             </Link>
           );
@@ -294,7 +296,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
       <div className="dashboard-header-right">
         <div className="dashboard-notification-wrap">
           <Link
-            aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
+            aria-label={unreadCount ? `${t("Notifications")}, ${unreadCount} ${t("unread")}` : t("Notifications")}
             className="dashboard-notification"
             to="/notifications"
           >
@@ -308,7 +310,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
             aria-haspopup={canOpenChildrenMenu ? "dialog" : undefined}
             aria-expanded={childrenMenuOpen}
             aria-controls={canOpenChildrenMenu ? "dashboard-children-popover" : undefined}
-            aria-label={`${childName}${displayedChild?.grade ? ` · ${displayedChild.grade}` : ""}${canOpenChildrenMenu ? ", switch child" : ""}`}
+            aria-label={`${displayedChild ? childName : t("Your children")}${displayedChild?.grade ? ` · ${displayedChild.grade}` : ""}${canOpenChildrenMenu ? `, ${t("switch child")}` : ""}`}
             className={`dashboard-user-pill dashboard-child-selector-trigger${hasExplicitChildSelection ? " is-explicitly-selected" : ""}${switchingChild ? " is-switching" : ""}${!canOpenChildrenMenu ? " is-single-child" : ""}`}
             onClick={() => {
               if (canOpenChildrenMenu) setChildrenMenuOpen((open) => !open);
@@ -323,7 +325,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
             </span>
 
             <span>
-              {displayedChild?.grade ? `${childName} · ${displayedChild.grade}` : childName}
+              {displayedChild?.grade ? `${childName} · ${displayedChild.grade}` : displayedChild ? childName : t("Your children")}
             </span>
 
             {switchingChild
@@ -350,17 +352,17 @@ export default function DashboardHeader({ activePage = "overview", previewData =
               >
                 <header className="dashboard-children-popover-heading">
                   <div>
-                    <h2 id="dashboard-children-title">Your children</h2>
+                    <h2 id="dashboard-children-title">{t("Your children")}</h2>
                     <p>View one child at a time</p>
                   </div>
-                  <button type="button" aria-label="Close" onClick={() => setChildrenMenuOpen(false)}>
+                  <button type="button" aria-label={t("Close")} onClick={() => setChildrenMenuOpen(false)}>
                     <X size={19} strokeWidth={1.8} />
                   </button>
                 </header>
 
                 {childrenLoadError ? (
                   <div className="dashboard-children-error" role="alert">
-                    <h3>Couldn’t load your children</h3>
+                    <h3>{t("Couldn’t load your children")}</h3>
                     <p>Your current child has not changed. Try again.</p>
                     <button
                       type="button"
@@ -448,7 +450,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                       navigate("/choose-start");
                     }}
                   >
-                    Add child
+                    {t("Add child")}
                   </button>
                   <p className="dashboard-add-child-note">
                     {familySlotsFull
@@ -462,7 +464,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
                     to={previewData?.previewOnly ? "/children-preview" : "/children"}
                     onClick={() => setChildrenMenuOpen(false)}
                   >
-                    Manage children <span aria-hidden="true">→</span>
+                    {t("Manage children")} <span aria-hidden="true">→</span>
                   </Link>
                 </div>}
               </section>
@@ -478,7 +480,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
             {displayUser?.firstName?.[0] ?? "M"}
           </span>
 
-          <span>{displayUser?.firstName || "Account"}</span>
+          <span>{displayUser?.firstName || t("Account")}</span>
 
           <ChevronDown
             size={17}
@@ -495,7 +497,7 @@ export default function DashboardHeader({ activePage = "overview", previewData =
           className={`dashboard-payment-cta${activePage === "payment" ? " active" : ""}`}
           aria-current={activePage === "payment" ? "page" : undefined}
         >
-          {previewData?.previewOnly ? (activeSubscription ? "Manage subscription" : "Try premium") : "Plan & Billing"}
+          {t(previewData?.previewOnly ? (activeSubscription ? "Manage subscription" : "Try premium") : "Plan & Billing")}
         </Link>
       </div>
     </header>

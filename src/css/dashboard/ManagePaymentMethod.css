@@ -1,7 +1,7 @@
 .manage-payment-shell {
   min-height: 100vh;
-  background: #fff;
-  color: #29272e;
+  background: var(--site-dark-surface, #fff);
+  color: var(--site-dark-ink, #29272e);
   font-family: "Nunito", sans-serif;
 }
 
@@ -21,7 +21,7 @@
 
 .manage-payment-heading p {
   margin: 7px 0 0;
-  color: #77737e;
+  color: var(--site-dark-muted, #77737e);
   font-size: 14px;
 }
 
@@ -30,9 +30,9 @@
   height: auto;
   margin: 28px auto 0;
   padding: 24px 25px 21px;
-  border: 1px solid #e7e5eb;
+  border: 1px solid var(--site-dark-border, #e7e5eb);
   border-radius: 17px;
-  background: #fff;
+  background: var(--site-dark-surface, #fff);
   box-sizing: border-box;
 }
 
@@ -58,12 +58,12 @@
 }
 
 .manage-payment-facts dt {
-  color: #77737e;
+  color: var(--site-dark-muted, #77737e);
 }
 
 .manage-payment-facts dd {
   margin: 0;
-  color: #29272e;
+  color: var(--site-dark-ink, #29272e);
   text-align: right;
   font-weight: 700;
 }
@@ -74,19 +74,19 @@
   margin-top: 18px;
   padding: 14px 16px;
   border-radius: 12px;
-  background: #f0e5ff;
-  color: #302d34;
+  background: var(--site-dark-tint, #f0e5ff);
+  color: var(--site-dark-ink, #302d34);
   font-size: 15px;
   line-height: 1.45;
 }
 
 .manage-payment-notice span {
-  color: #77737e;
+  color: var(--site-dark-muted, #77737e);
 }
 
 .manage-payment-footnote {
   margin: 16px 0 0;
-  color: #77737e;
+  color: var(--site-dark-muted, #77737e);
   font-size: 13px;
   line-height: 1.5;
   white-space: nowrap;
@@ -115,9 +115,9 @@
 }
 
 .manage-payment-back {
-  border: 1px solid #faf7ff;
-  background: linear-gradient(180deg, #ffffff 0%, #fcfaff 100%);
-  color: #7130d1;
+  border: 1px solid var(--site-dark-border, #faf7ff);
+  background: linear-gradient(180deg, var(--site-dark-surface, #ffffff) 0%, var(--site-dark-surface, #fcfaff) 100%);
+  color: var(--site-dark-accent, #7130d1);
   box-shadow: 0 8px 18px rgba(115, 53, 197, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.96);
 }
 
@@ -131,7 +131,7 @@
 .manage-payment-provider-note {
   display: block;
   margin-top: 12px;
-  color: #77737e;
+  color: var(--site-dark-muted, #77737e);
   font-size: 11px;
 }
 

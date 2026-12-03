@@ -1,4 +1,5 @@
-export const yearlyDiscountPercent = 10;
+export const yearlyDiscountPercent = 15;
+export const yearlyCheckoutUnavailable = "Checkout for yearly plans with monthly payments is temporarily unavailable.";
 
 export const planCatalog = [
   {
@@ -24,6 +25,8 @@ export const planCatalog = [
     recommended: true,
     features: [
       "Everything in Free",
+      "More study sessions",
+      "More access to the AI study chatbot",
       "Advanced personalization",
       "Progress reports and downloads",
       "Relevant notifications",
@@ -33,7 +36,7 @@ export const planCatalog = [
   {
     id: "family",
     name: "Family",
-    audience: "For up to three students",
+    audience: "Up to 3 students",
     monthlyPrice: 349,
     features: [
       "Premium access for each student",
@@ -50,7 +53,7 @@ export const activeSubscriptionStorageKey = "focuslensActiveSubscription.v1";
 
 export function getPlanPrice(plan, billingCycle) {
   if (billingCycle !== "yearly") return plan.monthlyPrice;
-  return Math.round(plan.monthlyPrice * 12 * (100 - yearlyDiscountPercent) / 100);
+  return Math.round(plan.monthlyPrice * (100 - yearlyDiscountPercent) / 100);
 }
 
 export function readPlanSelection() {

@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -115,6 +116,7 @@ function StudyGoalsUnavailable({ childName }) {
 }
 
 export default function StudyGoals() {
+  const { t } = useLandingLanguage();
   const { user } = useAuth();
   const location = useLocation();
   const openCreateGoalOnEmpty = useRef(Boolean(location.state?.openCreateGoal));
@@ -286,7 +288,7 @@ export default function StudyGoals() {
         <ParentLayout>
           <main className="study-goals-page">
             <header className="study-goals-heading">
-              <h1>Study Goals</h1>
+              <h1>{t("Study Goals")}</h1>
             </header>
             <p role="alert">{loadError}</p>
           </main>
@@ -327,7 +329,7 @@ export default function StudyGoals() {
       <ParentLayout>
         <main className={`study-goals-page ${view === "create" ? "study-goals-create-page" : ""}`}>
           <header className="study-goals-heading">
-            <h1>Study Goals</h1>
+            <h1>{t("Study Goals")}</h1>
 
             <p>
               {view === "create"
@@ -389,7 +391,7 @@ export default function StudyGoals() {
                     onClick={() => setView("empty")}
                     type="button"
                   >
-                    Back
+                    {t("Back")}
                   </button>
 
                   <button disabled={isSubmittingGoal} type="submit">

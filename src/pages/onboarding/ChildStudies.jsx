@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ParentLayout, Button, Card, AuthLayout, Field } from "../../components/ui/CommonUI";
@@ -48,6 +49,7 @@ const steps = [
 ];
 
 export default function ChildStudies() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { child, updateChild } = useChildProfile();
@@ -331,7 +333,7 @@ export default function ChildStudies() {
                 <ChevronLeft size={21} strokeWidth={1.8} />
               </button>
 
-              <Button onClick={handleContinue} disabled={!canContinue}>Continue</Button>
+              <Button onClick={handleContinue} disabled={!canContinue}>{t("Continue")}</Button>
             </div>
 
           </div>

@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { Link, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { resolveAccessInvitation } from "../../services/api";
@@ -5,6 +6,7 @@ import "../../css/invitation/InvitationLanding.css";
 import logo from "../../assets/logo.png";
 
 export default function InvitationLanding() {
+  const { t } = useLandingLanguage();
   const { token } = useParams();
   const [menuOpen, setMenuOpen] = useState(false);
   const [invitation, setInvitation] = useState(() => token ? null : {
@@ -44,11 +46,11 @@ export default function InvitationLanding() {
         <nav className="invitation-landing-nav">
           <div className="invitation-landing-desktop-links">
             <Link className="invitation-landing-signin" to="/sign-in">
-              Sign in
+              {t("Sign in")}
             </Link>
 
             <Link className="invitation-landing-register" to="/register">
-              Register
+              {t("Register")}
             </Link>
           </div>
 
@@ -56,7 +58,7 @@ export default function InvitationLanding() {
             type="button"
             className="invitation-landing-menu-button"
             onClick={() => setMenuOpen((previous) => !previous)}
-            aria-label="Open navigation menu"
+            aria-label={t("Open navigation menu")}
             aria-expanded={menuOpen}
           >
             <span></span>
@@ -67,11 +69,11 @@ export default function InvitationLanding() {
           {menuOpen && (
             <div className="invitation-landing-mobile-menu">
               <Link to="/sign-in" onClick={() => setMenuOpen(false)}>
-                Sign in
+                {t("Sign in")}
               </Link>
 
               <Link to="/register" onClick={() => setMenuOpen(false)}>
-                Register
+                {t("Register")}
               </Link>
             </div>
           )}
@@ -89,7 +91,7 @@ export default function InvitationLanding() {
               to={token ? `/invite/${token}/continue` : "/invite/continue"}
               state={{ invitationName: childName }}
             >
-              Continue <span>→</span>
+              {t("Continue")} <span>→</span>
             </Link>
             <small>◷ Invitation expires {invitation.expiresAtUtc ? `on ${expiresIn}` : `in ${expiresIn}`}</small>
           </>}

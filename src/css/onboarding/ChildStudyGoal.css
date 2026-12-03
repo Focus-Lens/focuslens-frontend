@@ -11,9 +11,9 @@
   padding: 52px 54px 48px;
   box-sizing: border-box;
 
-  border: 1px solid #e3def0;
+  border: 1px solid var(--site-dark-border, #e3def0);
   border-radius: 36px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 
   box-shadow: 0 18px 45px rgba(91, 51, 145, 0.06);
 }
@@ -39,7 +39,7 @@
   align-items: center;
   gap: 7px;
 
-  color: #666673;
+  color: var(--site-dark-muted, #666673);
   font-size: 12px;
   font-weight: 400;
 }
@@ -55,19 +55,19 @@
   flex-shrink: 0;
   border-radius: 50%;
 
-  background: #f3f3f6;
-  color: #666673;
+  background: var(--site-dark-raised, #f3f3f6);
+  color: var(--site-dark-muted, #666673);
 
   font-size: 11px;
 }
 
 .child-goal-step.completed .child-goal-step-circle {
-  background: #f5f2fa;
-  color: #7d39eb;
+  background: var(--site-dark-raised, #f5f2fa);
+  color: var(--site-dark-accent, #7d39eb);
 }
 
 .child-goal-step.active {
-  color: #7d39eb;
+  color: var(--site-dark-accent, #7d39eb);
 }
 
 .child-goal-step.active .child-goal-step-circle {
@@ -80,7 +80,7 @@
 .child-goal-title {
   margin: 0;
 
-  color: #252525;
+  color: var(--site-dark-ink, #252525);
   font-family: "Nunito", sans-serif;
   font-size: 30px;
   font-weight: 700;
@@ -92,7 +92,7 @@
 .child-goal-subtitle {
   margin: 12px 0 26px;
 
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
   font-family: "Nunito", sans-serif;
   font-size: 14px;
   line-height: 1.5;
@@ -123,7 +123,7 @@
 .child-goal-section-title {
   margin: 0 0 14px;
 
-  color: #24242a;
+  color: var(--site-dark-ink, #24242a);
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
@@ -143,8 +143,8 @@
 
   padding: 0 5px;
 
-  background: #ffffff;
-  color: #686875;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-muted, #686875);
 
   font-size: 11px;
   line-height: 1;
@@ -161,8 +161,8 @@
   border-radius: 999px;
   outline: none;
 
-  background: #ffffff;
-  color: #303038;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #303038);
 
   font-family: "Nunito", sans-serif;
   font-size: 15px;
@@ -189,8 +189,8 @@
   outline: none;
   cursor: pointer;
 
-  background: #ffffff;
-  color: #303038;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #303038);
 
   font-family: "Nunito", sans-serif;
   font-size: 15px;
@@ -204,7 +204,7 @@
 }
 
 .child-goal-select-icon {
-  color: #686875;
+  color: var(--site-dark-muted, #686875);
   transition: transform 0.2s ease;
 }
 
@@ -223,9 +223,9 @@
   padding: 6px;
   list-style: none;
 
-  border: 1px solid #e4dcf7;
+  border: 1px solid var(--site-dark-border, #e4dcf7);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: 0 12px 28px rgba(64, 32, 128, 0.12);
 }
 
@@ -243,7 +243,7 @@
   cursor: pointer;
 
   background: transparent;
-  color: #303038;
+  color: var(--site-dark-ink, #303038);
 
   font-family: "Nunito", sans-serif;
   font-size: 14px;
@@ -253,11 +253,11 @@
 .child-goal-select-menu button:hover,
 .child-goal-select-menu button:focus-visible {
   outline: none;
-  background: #f5f0ff;
+  background: var(--site-dark-surface, #f5f0ff);
 }
 
 .child-goal-select-menu button.selected {
-  background: #eee2ff;
+  background: var(--site-dark-tint, #eee2ff);
   color: rgba(108, 47, 208, 1);
   font-weight: 600;
 }
@@ -265,7 +265,7 @@
 .child-goal-error {
   margin: 12px 0 0;
 
-  color: #d92d20;
+  color: var(--site-dark-error, #d92d20);
   font-size: 13px;
   text-align: center;
 }
@@ -288,7 +288,7 @@
   border: 1px solid #a9a9b4;
   border-radius: 999px;
 
-  color: #686875;
+  color: var(--site-dark-muted, #686875);
   font-size: 15px;
 }
 
@@ -307,9 +307,9 @@
   height: 40px;
   border: 1px solid #8a42ff;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f0ff 100%);
+  background: linear-gradient(180deg, var(--site-dark-surface, #ffffff) 0%, var(--site-dark-surface, #f7f0ff) 100%);
   box-shadow: 0 4px 9px rgba(125, 57, 235, 0.2);
-  color: #823cf0;
+  color: var(--site-dark-accent, #823cf0);
   font-family: "Nunito", sans-serif;
   font-size: 15px;
   font-weight: 500;
@@ -322,7 +322,7 @@
 }
 
 .child-goal-back:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #f1e5ff 100%);
+  background: linear-gradient(180deg, var(--site-dark-surface, #ffffff) 0%, var(--site-dark-tint, #f1e5ff) 100%);
   box-shadow: 0 5px 12px rgba(125, 57, 235, 0.28);
 }
 

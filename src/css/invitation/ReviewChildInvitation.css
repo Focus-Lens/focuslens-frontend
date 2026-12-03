@@ -37,8 +37,8 @@
 
   border-radius: 50%;
 
-  background: #f5f5f7;
-  color: #202020;
+  background: var(--site-dark-raised, #f5f5f7);
+  color: var(--site-dark-ink, #202020);
 }
 
 .review-invitation-icon svg {
@@ -52,7 +52,7 @@
 .review-invitation-title {
   margin: 0;
 
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
 
   font-family: "Nunito";
   font-size: 25px;
@@ -68,7 +68,7 @@
 .review-invitation-subtitle {
   margin: 7px 0 18px;
 
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
 
   font-family: "Nunito";
   font-size: 12px;
@@ -91,10 +91,10 @@
 
   padding: 8px 13px;
 
-  border: 1px solid #dedee5;
+  border: 1px solid var(--site-dark-border, #dedee5);
   border-radius: 38px;
 
-  background: #f4ffdc;
+  background: var(--site-dark-success-surface, #f4ffdc);
 
   text-align: left;
 }
@@ -117,7 +117,7 @@
   border-radius: 50%;
 
   background: #b7ff16;
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
 
   font-size: 13px;
   font-weight: 400;
@@ -136,7 +136,7 @@
 .review-invitation-identity-text b {
   margin-bottom: 4px;
 
-  color: #242428;
+  color: var(--site-dark-ink, #242428);
 
   font-size: 12px;
   font-weight: 500;
@@ -144,7 +144,7 @@
 }
 
 .review-invitation-identity-text small {
-  color: #686874;
+  color: var(--site-dark-muted, #686874);
 
   font-size: 10px;
   font-weight: 400;
@@ -158,7 +158,7 @@
 .review-invitation-sharing-title {
   margin: 18px 0 7px;
 
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
 
   font-family: "Nunito";
   font-size: 10px;
@@ -198,8 +198,8 @@
 
   border-radius: 20px;
 
-  background: #eee2ff;
-  color: #7130d8;
+  background: var(--site-dark-tint, #eee2ff);
+  color: var(--site-dark-accent, #7130d8);
 
   font-size: 9px;
   font-weight: 400;
@@ -229,8 +229,8 @@
 
   border-radius: 13px;
 
-  background: #dceaff;
-  color: #245bd8;
+  background: var(--site-dark-info-surface, #dceaff);
+  color: var(--site-dark-info, #245bd8);
 
   text-align: left;
 
@@ -397,10 +397,10 @@
   margin-top: 14px;
   padding: 14px 16px;
   box-sizing: border-box;
-  border: 1px solid #fecdca;
+  border: 1px solid var(--site-dark-border, #fecdca);
   border-radius: 16px;
-  background: #fef3f2;
-  color: #7a271a;
+  background: var(--site-dark-surface, #fef3f2);
+  color: var(--site-dark-error, #7a271a);
   font-size: 13px;
   line-height: 1.5;
   text-align: left;
@@ -420,7 +420,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: #7130dc;
+  color: var(--site-dark-accent, #7130dc);
   font: inherit;
   font-weight: 700;
   text-decoration: underline;
@@ -434,10 +434,10 @@
   margin: 14px 0 0;
   padding: 10px 14px;
   box-sizing: border-box;
-  border: 1px solid #fecdca;
+  border: 1px solid var(--site-dark-border, #fecdca);
   border-radius: 14px;
-  background: #fef3f2;
-  color: #b42318;
+  background: var(--site-dark-surface, #fef3f2);
+  color: var(--site-dark-error, #b42318);
   font-size: 13px;
   line-height: 1.5;
   text-align: center;

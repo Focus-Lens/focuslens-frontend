@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
+import { useLandingLanguage } from "../../pages/landing/landingLanguage";
 import "../../css/common/CommonUI.css";
 import logo from "../../assets/logo.png";
 import React from "react";
@@ -33,10 +34,11 @@ export function Button({ children, to, secondary = false, ...props }) {
 }
 
 export function Field({ label, className = "", ...props }) {
+  const { t } = useLandingLanguage();
   return (
     <fieldset className={`field ${className}`}>
-      <legend>{label}</legend>
-      <input {...props} />
+      <legend>{t(label)}</legend>
+      <input dir={props.type === "email" ? "ltr" : undefined} {...props} />
     </fieldset>
   );
 }
@@ -46,6 +48,7 @@ export function AuthLayout({
   hideFooter = false,
   headerVariant = "default",
 }) {
+  const { t } = useLandingLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const { user } = useAuth();
@@ -58,7 +61,7 @@ export function AuthLayout({
     user?.name,
     user?.fullName?.split(/\s+/)[0],
     user?.email?.split("@")[0],
-  ].find((value) => typeof value === "string" && value.trim())?.trim() || "Account";
+  ].find((value) => typeof value === "string" && value.trim())?.trim() || t("Account");
   const isOnboardingHeader =
     headerVariant === "onboarding" ||
     location.pathname === "/setup-intro" ||
@@ -99,18 +102,18 @@ export function AuthLayout({
         ) : (
           <nav className="auth-nav">
             <Link className="sign-in-nav" to="/sign-in">
-              Sign in
+              {t("Sign in")}
             </Link>
 
             <Link className="register-nav" to="/register">
-              Register
+              {t("Register")}
             </Link>
 
             <button
               type="button"
               className="auth-menu-button"
               onClick={() => setMenuOpen((previous) => !previous)}
-              aria-label="Open navigation menu"
+              aria-label={t(menuOpen ? "Close navigation menu" : "Open navigation menu")}
               aria-expanded={menuOpen}
             >
               <span />
@@ -121,11 +124,11 @@ export function AuthLayout({
             {menuOpen && (
               <div className="auth-mobile-menu">
                 <Link to="/sign-in" onClick={() => setMenuOpen(false)}>
-                  Sign in
+                  {t("Sign in")}
                 </Link>
 
                 <Link to="/register" onClick={() => setMenuOpen(false)}>
-                  Register
+                  {t("Register")}
                 </Link>
               </div>
             )}
@@ -140,7 +143,7 @@ export function AuthLayout({
           <div className="auth-footer-left">
             <span className="trust-text">
               <span className="trust-icon">♧</span>
-              Student Trust &amp; Agency Protocol Active
+              {t("Student Trust & Agency Protocol Active")}
             </span>
 
             <span className="footer-dot">·</span>
@@ -148,9 +151,9 @@ export function AuthLayout({
           </div>
 
           <div className="auth-footer-right">
-            <span>Parent Coaching Guides</span>
-            <span>Privacy Commitment</span>
-            <span>Support &amp; Feedback</span>
+            <span>{t("Parent Coaching Guides")}</span>
+            <span>{t("Privacy Commitment")}</span>
+            <span>{t("Support & Feedback")}</span>
           </div>
         </footer>
       )}
@@ -159,6 +162,7 @@ export function AuthLayout({
 }
 
 export function ParentLayout({ children, step }) {
+  const { t } = useLandingLanguage();
   const steps = [
     "Basic info",
     "Studies",
@@ -176,7 +180,7 @@ export function ParentLayout({ children, step }) {
           key={item}
         >
           <b>{index + 1 < step ? "✓" : index + 1}</b>
-          <span>{item}</span>
+          <span>{t(item)}</span>
         </div>
       ))}
     </div>
@@ -225,13 +229,14 @@ export function ParentLayout({ children, step }) {
 }
 
 export function Card({ title, eyebrow, children, stepper, className = "" }) {
+  const { t } = useLandingLanguage();
   return (
     <section className={`page-card ${className}`.trim()}>
       {stepper}
 
-      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      {eyebrow && <p className="eyebrow">{t(eyebrow)}</p>}
 
-      {title && <h1>{title}</h1>}
+      {title && <h1>{t(title)}</h1>}
 
       {children}
     </section>

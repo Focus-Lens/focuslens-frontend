@@ -1,11 +1,13 @@
+import { useLandingLanguage } from "./landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../context/useAuth";
-import { Check, Info, MousePointer2 } from "lucide-react";
+import { Check, MousePointer2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import RollingPlanPrice from "../../components/ui/RollingPlanPrice";
 import { getPlanPrice, planCatalog, planSelectionStorageKey, yearlyDiscountPercent } from "../../data/subscriptionPlans";
 
 export default function LandingPricingSection() {
+  const { arabic, t } = useLandingLanguage();
   const [billingCycle, setBillingCycle] = useState("monthly");
   const [previewRunning, setPreviewRunning] = useState(false);
   const [previewCycle, setPreviewCycle] = useState("monthly");
@@ -17,6 +19,7 @@ export default function LandingPricingSection() {
   const premiumTitle = useRef(null);
   const { isAuthenticated } = useAuth();
   const displayedCycle = previewRunning ? previewCycle : billingCycle;
+  const planLabel = (plan) => arabic && plan.id === "free" ? "مجاني" : plan.name;
 
   useEffect(() => {
     if (!previewRunning) return;
@@ -93,37 +96,43 @@ export default function LandingPricingSection() {
     <section className="landing-pricing" id="pricing" aria-labelledby="landing-pricing-title">
       <div className="landing-pricing-inner" ref={pricing} onPointerDownCapture={stopPreviewOnInteraction} onFocusCapture={stopPreviewOnInteraction}>
         <header className="landing-pricing-heading">
-          <p className="landing-pricing-eyebrow">PARENT PLANS</p>
-          <h2 id="landing-pricing-title">Choose the support<br /><span>that fits your family.</span></h2>
-          <p className="landing-pricing-subtitle">Start with Free. Choose monthly or yearly billing in EGP.</p>
+          <p className="landing-pricing-eyebrow">{t("PARENT PLANS")}</p>
+          <h2 id="landing-pricing-title">{t("Choose the support")}<br /><span>{t("that fits your family.")}</span></h2>
+          <p className="landing-pricing-subtitle">{t("Start with Free or pay monthly. Save with a 12-month commitment.")}</p>
         </header>
         <div className="landing-pricing-controls">
-          <div className="landing-pricing-toggle" role="group" aria-label="Billing period">
+          <div className="landing-pricing-toggle" role="group" aria-label={t("Billing period")}>
             <span className={`landing-pricing-toggle-thumb${displayedCycle === "yearly" ? " is-yearly" : ""}`} />
-            <button ref={monthlyButton} type="button" aria-pressed={billingCycle === "monthly"} data-active={displayedCycle === "monthly"} onClick={() => changeCycle("monthly")}>Monthly</button>
-            <button ref={yearlyButton} type="button" aria-pressed={billingCycle === "yearly"} data-active={displayedCycle === "yearly"} onClick={() => changeCycle("yearly")}>Yearly</button>
-            <span className="landing-pricing-discount">{yearlyDiscountPercent}% off</span>
+            <button ref={monthlyButton} type="button" aria-pressed={billingCycle === "monthly"} data-active={displayedCycle === "monthly"} onClick={() => changeCycle("monthly")}>{t("Monthly")}</button>
+            <button ref={yearlyButton} type="button" aria-pressed={billingCycle === "yearly"} data-active={displayedCycle === "yearly"} onClick={() => changeCycle("yearly")}>{t("Yearly")}</button>
+            <span className="landing-pricing-discount">{arabic ? <>خصم <bdi dir="ltr">{yearlyDiscountPercent}%</bdi></> : `${yearlyDiscountPercent}% off`}</span>
           </div>
           <button ref={previewButton} className="landing-pricing-preview" type="button" onClick={togglePreview}>
-            {previewRunning ? "Stop billing preview" : "Preview billing options"}
+            {t(previewRunning ? "Stop billing preview" : "Preview billing options")}
           </button>
         </div>
         <div className="landing-pricing-grid">
           {planCatalog.map((plan) => (
             <article className={`landing-plan-card${plan.recommended ? " is-recommended" : ""}${plan.recommended && previewRunning && cursor?.lift ? " is-preview-hover" : ""}`} key={plan.id}>
-              <div className="landing-plan-title"><h3 ref={plan.recommended ? premiumTitle : null}>{plan.name}</h3><p>{plan.audience}</p></div>
-              <RollingPlanPrice className="landing-plan-price" plan={plan} billingCycle={displayedCycle} />
+              <div className="landing-plan-title"><h3 lang={arabic && plan.id === "free" ? "ar-EG" : "en"} ref={plan.recommended ? premiumTitle : null}>{planLabel(plan)}</h3><p>{t(plan.audience)}</p></div>
+              <RollingPlanPrice className="landing-plan-price" plan={plan} billingCycle={displayedCycle} arabic={arabic} />
               <ul className="landing-plan-features">
-                {plan.features.map((feature) => <li key={feature}><Check aria-hidden="true" /><span>{feature}</span></li>)}
+                {plan.features.map((feature) => <li key={feature}><Check aria-hidden="true" /><span>{t(feature)}</span></li>)}
               </ul>
               <Link className={`landing-plan-cta${plan.id === "free" ? " is-free" : ""}`} to={isAuthenticated ? (plan.id === "free" ? "/overview" : "/checkout") : "/register"} onClick={() => choosePlan(plan)}>
-                {plan.id === "free" ? "Start with Free" : `Choose ${plan.name}`}
+                {arabic
+                  ? plan.id === "free" ? "ابدأ بباقة مجاني" : <><span>اختار باقة</span>{" "}<bdi lang="en">{plan.name}</bdi></>
+                  : plan.id === "free" ? "Start with Free" : `Choose ${plan.name}`}
               </Link>
             </article>
           ))}
         </div>
-        <p className="rolling-price-accessible" role="status">{billingCycle === "monthly" ? "Monthly" : "Yearly"} billing: {planCatalog.map((plan) => `${plan.name} EGP ${getPlanPrice(plan, billingCycle).toLocaleString("en-US")}`).join(" · ")}.</p>
-        <aside className="landing-pricing-note"><Info aria-hidden="true" /><span>At three students, Family costs about 27% less per student than Premium.</span></aside>
+        <p className="rolling-price-accessible" role="status">
+          {t(billingCycle === "monthly" ? "Monthly plan" : "Yearly plan, billed monthly")}. {planCatalog.map((plan) => {
+            const rate = getPlanPrice(plan, billingCycle).toLocaleString("en-US");
+            return arabic ? `${planLabel(plan)} ${rate} جنيه في الشهر` : `${plan.name} EGP ${rate} per month`;
+          }).join(" · ")}.
+        </p>
         {previewRunning && cursor && (
           <span aria-hidden="true" className={`landing-pricing-cursor${cursor.clicking ? " is-clicking" : ""}`} style={{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }}>
             <MousePointer2 size={24} />

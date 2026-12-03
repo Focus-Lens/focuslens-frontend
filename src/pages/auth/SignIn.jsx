@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MailWarning, X } from "lucide-react";
@@ -48,6 +49,7 @@ function isEmailVerificationRequired(error) {
 }
 
 export default function SignIn({ restoreAccount = false }) {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { login, setUser } = useAuth();
@@ -291,11 +293,11 @@ export default function SignIn({ restoreAccount = false }) {
         title={restoreAccount ? "Restore your account" : "Welcome back"}
       >
         <p className="signin-subtitle">
-          {restoreAccount
+          {t(restoreAccount
             ? "Enter the details for the account you want to restore."
             : hasPendingInvitation
               ? "Sign in to continue with your child’s invitation."
-              : "Sign in to continue"}
+              : "Sign in to continue")}
         </p>
 
         <form
@@ -340,7 +342,7 @@ export default function SignIn({ restoreAccount = false }) {
 
         {emailHasFormatError && (
           <p className="signin-email-error" role="alert">
-            Please enter a valid email address.
+            {t("Please enter a valid email address.")}
           </p>
         )}
 
@@ -358,7 +360,7 @@ export default function SignIn({ restoreAccount = false }) {
             <p className="signin-remembered-note" id="remembered-session-note">
               You’re remembered on this device.{" "}
               <button type="button" onClick={switchAccount}>
-                Use a different account
+                {t("Use a different account")}
               </button>
             </p>
           </>
@@ -384,14 +386,14 @@ export default function SignIn({ restoreAccount = false }) {
           <EmailStatusAlert message={error} />
         ) : error ? (
           <p className="password-error">
-            {error}
+            {t(error)}
           </p>
         ) : null}
 
         {success && (
           <p className="signin-subtitle">
             {success}
-            <> <Link to="/sign-in">Sign in</Link></>
+            <> <Link to="/sign-in">{t("Sign in")}</Link></>
           </p>
         )}
 
@@ -415,16 +417,16 @@ export default function SignIn({ restoreAccount = false }) {
                   }
                 }}
               />
-              <span>Remember me</span>
+              <span>{t("Remember me")}</span>
             </label>
 
-            <Link to="/forgot-password">Forgot password?</Link>
+            <Link to="/forgot-password">{t("Forgot password?")}</Link>
           </div>
         )}
 
         <div className="actions signin-actions">
           <Button type="submit" disabled={isSubmitting || !canContinue}>
-            {restoreAccount
+            {t(restoreAccount
               ? isSubmitting
                 ? "Restoring..."
                 : "Restore account"
@@ -432,7 +434,7 @@ export default function SignIn({ restoreAccount = false }) {
                 ? "Signing in..."
                 : rememberedSession?.user?.firstName
                   ? `Continue as ${rememberedSession.user.firstName}`
-                  : "Continue"}
+                  : "Continue")}
           </Button>
         </div>
         </form>
@@ -447,25 +449,25 @@ export default function SignIn({ restoreAccount = false }) {
         )}
 
         {googleSigningIn && (
-          <p className="signin-subtitle" role="status">Signing you in with Google…</p>
+          <p className="signin-subtitle" role="status">{t("Signing you in with Google…")}</p>
         )}
 
         {!restoreAccount && (
           <p className="already-account">
-            New to FocusLens?{" "}
-            <Link to="/register">Create a parent account</Link>
+            {t("New to FocusLens?")}{" "}
+            <Link to="/register">{t("Create a parent account")}</Link>
           </p>
         )}
 
         <p className="already-account">
           <Link to={restoreAccount ? "/sign-in" : "/restore-account"}>
-            {restoreAccount ? "Back to sign in" : "Restore a deleted account"}
+            {t(restoreAccount ? "Back to sign in" : "Restore a deleted account")}
           </Link>
         </p>
 
         {!restoreAccount && (
           <p className="invitation-expiry">
-            Invitation expires in 7 days
+            {t("Invitation expires in 7 days")}
           </p>
         )}
       </Card>
@@ -480,7 +482,7 @@ export default function SignIn({ restoreAccount = false }) {
             <button
               type="button"
               className="unverified-modal-close"
-              aria-label="Close"
+              aria-label={t("Close")}
               onClick={() => setShowUnverifiedModal(false)}
             >
               <X size={20} />
@@ -504,7 +506,7 @@ export default function SignIn({ restoreAccount = false }) {
                 onClick={() => setShowUnverifiedModal(false)}
                 disabled={resendingCode}
               >
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </section>

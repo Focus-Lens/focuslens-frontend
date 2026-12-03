@@ -1,10 +1,8 @@
+import { useLandingLanguage } from "./landingLanguage";
 import { useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { FaFacebookF, FaInstagram, FaLinkedinIn, FaTiktok } from "react-icons/fa6";
 import brandMascot from "../../assets/logo.png";
-import facebookIcon from "../../assets/landing/facebook-icon.svg";
-import instagramIcon from "../../assets/landing/instagram-icon.svg";
-import linkedinIcon from "../../assets/landing/linkedin-icon.svg";
-import tiktokIcon from "../../assets/landing/tiktok-icon.svg";
 
 const columns = [
   { title: "Explore", links: [["How it works", "#how-it-works"], ["For parents", "#parent-conversation"], ["Pricing", "#pricing"]] },
@@ -13,10 +11,10 @@ const columns = [
 ];
 
 const socials = [
-  { label: "Facebook", href: "https://www.facebook.com/share/19kTeVFGdi/", icon: facebookIcon },
-  { label: "Instagram", href: "https://www.instagram.com/focuslens.app?xtok=aGJzd3hneGJ0M3Jz", icon: instagramIcon },
-  { label: "LinkedIn", href: "https://www.linkedin.com/company/focuslens-app/", icon: linkedinIcon },
-  { label: "TikTok", href: "https://www.tiktok.com/@focuslens45", icon: tiktokIcon },
+  { label: "Facebook", href: "https://www.facebook.com/share/19kTeVFGdi/", icon: FaFacebookF },
+  { label: "Instagram", href: "https://www.instagram.com/focuslens.app?xtok=aGJzd3hneGJ0M3Jz", icon: FaInstagram },
+  { label: "LinkedIn", href: "https://www.linkedin.com/company/focuslens-app/", icon: FaLinkedinIn },
+  { label: "TikTok", href: "https://www.tiktok.com/@focuslens45", icon: FaTiktok },
 ];
 
 function scrollToLandingSection(event, href, animationRef) {
@@ -31,7 +29,8 @@ function scrollToLandingSection(event, href, animationRef) {
   if (animationRef.current) window.cancelAnimationFrame(animationRef.current);
   const headerHeight = document.querySelector(".landing-header")?.getBoundingClientRect().height || 0;
   const startY = window.scrollY;
-  const targetY = Math.max(0, startY + target.getBoundingClientRect().top - headerHeight);
+  const anchor = target.parentElement?.matches(".landing-fold") ? target.parentElement : target;
+  const targetY = Math.max(0, startY + anchor.getBoundingClientRect().top - headerHeight);
   const distance = targetY - startY;
   const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1050;
   const startedAt = performance.now();
@@ -51,6 +50,7 @@ function scrollToLandingSection(event, href, animationRef) {
 }
 
 export default function LandingFooter() {
+  const { t } = useLandingLanguage();
   const scrollAnimationRef = useRef(0);
   const { pathname } = useLocation();
 
@@ -62,18 +62,18 @@ export default function LandingFooter() {
             <img src={brandMascot} alt="" />
             <span>FocusLens</span>
           </div>
-          <p>Focus for students.<br />Connection for families.</p>
-          <nav className="landing-footer-socials" aria-label="Social media">
-            {socials.map(({ label, href, icon }) => (
+          <p>{t("Focus for students.")}<br />{t("Connection for families.")}</p>
+          <nav className="landing-footer-socials" aria-label={t("Social media")}>
+            {socials.map(({ label, href, icon: Icon }) => (
               <a key={label} href={href} target="_blank" rel="noreferrer" aria-label={label}>
-                <img src={icon} alt="" />
+                <Icon aria-hidden="true" focusable="false" />
               </a>
             ))}
           </nav>
         </div>
         {columns.map(({ title, links }) => (
           <div className={`landing-footer-column${title === "Legal & account" ? " landing-footer-column--legal" : ""}`} key={title}>
-            <h2>{title}</h2>
+            <h2>{t(title)}</h2>
             {links.map((item) => {
               const [label, href] = Array.isArray(item) ? item : [item, null];
               const resolvedHref = href?.startsWith("#") && pathname !== "/" ? `/${href}` : href;
@@ -83,12 +83,12 @@ export default function LandingFooter() {
               window.scrollTo({ top: 0, behavior: "smooth" });
             };
               return resolvedHref
-              ? <Link key={label} to={resolvedHref} onClick={(event) => { returnToPageTop(event); scrollToLandingSection(event, resolvedHref, scrollAnimationRef); }}>{label}</Link>
-                : <span key={label}>{label}</span>;
+              ? <Link key={label} to={resolvedHref} onClick={(event) => { returnToPageTop(event); scrollToLandingSection(event, resolvedHref, scrollAnimationRef); }}>{t(label)}</Link>
+                : <span key={label}>{t(label)}</span>;
             })}
           </div>
         ))}
-        <div className="landing-footer-bottom">© 2026 FocusLens. All rights reserved.</div>
+        <div className="landing-footer-bottom">{t("© 2026 FocusLens. All rights reserved.")}</div>
       </div>
     </footer>
   );

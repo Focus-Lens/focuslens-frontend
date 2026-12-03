@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
@@ -10,6 +11,7 @@ import { planCatalog, planSelectionStorageKey, readPlanSelection, yearlyDiscount
 import "../../css/dashboard/Plans.css";
 
 export default function Plans({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const [billing, setBilling] = useState(null);
   const [billingError, setBillingError] = useState("");
@@ -110,9 +112,9 @@ export default function Plans({ previewOnly = false }) {
           {billingLoading && <p className="plans-billing-notice" role="status">Loading your current plan…</p>}
           {billingError && <p className="plans-billing-notice" role="alert">{billingError}</p>}
 
-          <div className="plans-billing-toggle" role="group" aria-label="Billing period">
-            <button type="button" className={billingCycle === "monthly" ? "active" : ""} aria-pressed={billingCycle === "monthly"} onClick={() => changeBillingCycle("monthly")}>Monthly</button>
-            <button type="button" className={billingCycle === "yearly" ? "active" : ""} aria-pressed={billingCycle === "yearly"} onClick={() => changeBillingCycle("yearly")}>Yearly <span>{yearlyDiscountPercent}% off</span></button>
+          <div className="plans-billing-toggle" role="group" aria-label={t("Billing period")}>
+            <button type="button" className={billingCycle === "monthly" ? "active" : ""} aria-pressed={billingCycle === "monthly"} onClick={() => changeBillingCycle("monthly")}>{t("Monthly")}</button>
+            <button type="button" className={billingCycle === "yearly" ? "active" : ""} aria-pressed={billingCycle === "yearly"} onClick={() => changeBillingCycle("yearly")}>{t("Yearly")} <span>{yearlyDiscountPercent}% off</span></button>
           </div>
 
           <section className="plans-grid" aria-label="Available plans">

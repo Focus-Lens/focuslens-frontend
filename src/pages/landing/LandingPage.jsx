@@ -11,26 +11,19 @@ import LandingFaqSection from "./LandingFaqSection";
 import LandingFinalCtaSection from "./LandingFinalCtaSection";
 import LandingFooter from "./LandingFooter";
 import LandingBenefitsSection from "./LandingBenefitsSection";
+import HeroMascot from "./HeroMascot";
+import SitePreferenceControls from "../../components/ui/SitePreferenceControls";
+import { useSitePreferences } from "../../context/sitePreferences";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useAuth } from "../../context/useAuth";
 import brandMascot from "../../assets/logo.png";
-import mascotNeutral from "../../assets/mascot/mascot-neutral.png";
-import mascotLeft from "../../assets/mascot/mascot-left.png";
-import mascotRight from "../../assets/mascot/mascot-right.png";
-import mascotUp from "../../assets/mascot/mascot-up.png";
-import mascotDown from "../../assets/mascot/mascot-down.png";
 import topWave from "../../assets/landing/landing-wave-top.svg";
 import middleWave from "../../assets/landing/landing-wave-middle.svg";
 import bottomWave from "../../assets/landing/landing-wave-bottom.svg";
 import "../../css/landing/LandingPage.css";
-
-const mascotPoses = [
-  ["neutral", mascotNeutral],
-  ["left", mascotLeft],
-  ["right", mascotRight],
-  ["up", mascotUp],
-  ["down", mascotDown],
-];
+import "../../css/landing/LandingScrollMotion.css";
+import "../../css/landing/LandingTheme.css";
+import "../../css/landing/LandingLanguage.css";
 
 const navigation = [
   ["How it works", "#how-it-works"],
@@ -44,13 +37,92 @@ export default function LandingPage() {
   const { user, isAuthenticated, logout } = useAuth();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { locale, theme } = useSitePreferences();
+  const { arabic, t } = locale;
   const mobileNavRef = useRef(null);
+  const landingRef = useRef(null);
   const mobileToggleRef = useRef(null);
   const scrollAnimationRef = useRef(0);
-  const mascotArtRef = useRef(null);
-  const [mascotPose, setMascotPose] = useState("neutral");
   const accountName = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email?.split("@")[0] || "Account";
   const accountInitial = (user?.firstName?.[0] || user?.email?.[0] || "A").toUpperCase();
+
+  useEffect(() => {
+    window.dispatchEvent(new Event("resize"));
+  }, [locale.lang]);
+
+  useEffect(() => {
+    const landing = landingRef.current;
+    const folds = [...landing.querySelectorAll(".landing-fold[data-sc-act]")];
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let engine;
+    let disposed = false;
+
+    function measureFolds() {
+      const viewport = window.innerHeight;
+      const sizes = folds.map((fold) => ({
+        height: fold.offsetHeight,
+        top: fold.getBoundingClientRect().top + window.scrollY,
+        nextHeight: fold.nextElementSibling.offsetHeight,
+      }));
+      folds.forEach((fold, index) => {
+        const { height, top, nextHeight } = sizes[index];
+        const span = viewport + height;
+        fold.style.setProperty("--fold-span", `${span}px`);
+        fold.style.setProperty("--fold-start", (Math.max(height, viewport - top) + 24) / span);
+        fold.style.setProperty("--fold-next-height", `${nextHeight}px`);
+      });
+    }
+
+    function layoutFolds() {
+      // ScrollCraft measures nested scenes in their resting positions.
+      landing.dataset.measuringFolds = "";
+      measureFolds();
+      engine?.layout();
+      delete landing.dataset.measuringFolds;
+    }
+
+    const foldSizes = new ResizeObserver(layoutFolds);
+
+    function stop() {
+      engine?.destroy();
+      engine = undefined;
+      foldSizes.disconnect();
+      window.removeEventListener("resize", layoutFolds);
+      delete landing.dataset.scrollCraft;
+    }
+
+    async function syncMotion() {
+      if (motion.matches) {
+        stop();
+        return;
+      }
+
+      try {
+        await import("../../vendor/scrollcraft/scrollcraft.js");
+      } catch {
+        return;
+      }
+      if (disposed || motion.matches || engine) return;
+
+      for (const reveal of landing.querySelectorAll("[data-sc-in]")) {
+        if (reveal.getBoundingClientRect().top < window.innerHeight) reveal.classList.add("sc-in");
+      }
+      engine = window.ScrollCraft.mount(landing);
+      measureFolds();
+      folds.forEach((fold) => foldSizes.observe(fold));
+      foldSizes.observe(folds.at(-1).nextElementSibling);
+      window.addEventListener("resize", layoutFolds, { passive: true });
+      landing.dataset.scrollCraft = "ready";
+    }
+
+    void syncMotion();
+    motion.addEventListener("change", syncMotion);
+    return () => {
+      disposed = true;
+      motion.removeEventListener("change", syncMotion);
+      stop();
+    };
+  }, []);
 
   function scrollToSection(event, href) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -62,7 +134,8 @@ export default function LandingPage() {
 
     const headerHeight = document.querySelector(".landing-header")?.getBoundingClientRect().height || 0;
     const startY = window.scrollY;
-    const targetY = Math.max(0, startY + target.getBoundingClientRect().top - headerHeight);
+    const anchor = target.parentElement?.matches(".landing-fold") ? target.parentElement : target;
+    const targetY = Math.max(0, startY + anchor.getBoundingClientRect().top - headerHeight);
     const distance = targetY - startY;
     const duration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1050;
     const startedAt = performance.now();
@@ -83,23 +156,6 @@ export default function LandingPage() {
       else scrollAnimationRef.current = 0;
     };
     scrollAnimationRef.current = window.requestAnimationFrame(animate);
-  }
-  function handleMascotPointerMove(event) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-    const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-    const horizontal = Math.abs(x) > 0.16;
-    const vertical = Math.abs(y) > 0.2;
-    const pose = vertical && Math.abs(y) > Math.abs(x)
-      ? (y < 0 ? "up" : "down")
-      : horizontal ? (x < 0 ? "left" : "right") : "neutral";
-    setMascotPose(pose);
-    mascotArtRef.current?.style.setProperty("--mascot-tilt", `${Math.max(-2, Math.min(2, x * 2))}deg`);
-  }
-  function resetMascotPointer() {
-    setMascotPose("neutral");
-    mascotArtRef.current?.style.setProperty("--mascot-tilt", "0deg");
   }
   async function handleSignOut() {
     setAccountMenuOpen(false);
@@ -134,123 +190,120 @@ export default function LandingPage() {
 
 
   return (
-    <main className="landing-page">
+    <main className="landing-page landing-home" lang={locale.lang} dir={locale.dir} data-theme={theme} ref={landingRef}>
       <header className="landing-header">
-        <Link className="landing-brand" to="/" aria-label="FocusLens home">
+        <Link className="landing-brand" to="/" aria-label={t("FocusLens home")}>
           <img src={brandMascot} alt="" />
           <span>FocusLens</span>
         </Link>
 
-        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label={t("Main navigation")}>
           {navigation.map(([label, href]) => (
-            <a href={href} key={label} onClick={(event) => { setMobileMenuOpen(false); scrollToSection(event, href); }}>{label}</a>
+            <a href={href} key={label} onClick={(event) => { setMobileMenuOpen(false); scrollToSection(event, href); }}>{t(label)}</a>
           ))}
           <div className="landing-mobile-actions">
             {isAuthenticated ? (
               <>
-                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>Go to dashboard</Link>
-                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>Account settings</Link>
-                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>Sign out</button>
+                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>{t("Go to dashboard")}</Link>
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>{t("Account settings")}</Link>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>{t("Sign out")}</button>
               </>
             ) : (
               <>
-                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>Sign in</Link>
-                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>Register</Link>
+                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>{t("Sign in")}</Link>
+                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>{t("Register")}</Link>
               </>
             )}
           </div>
         </nav>
 
-        <button
-          ref={mobileToggleRef}
-          className="landing-mobile-menu-toggle"
-          type="button"
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          <span /><span /><span />
-        </button>
+        <div className="landing-home-controls">
+          <SitePreferenceControls />
+          <button
+            ref={mobileToggleRef}
+            className="landing-mobile-menu-toggle"
+            type="button"
+            aria-label={t(mobileMenuOpen ? "Close navigation menu" : "Open navigation menu")}
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            <span /><span /><span />
+          </button>
 
-        <div className="landing-header-actions">
-          {isAuthenticated ? (
-            <>
-              <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">Go to dashboard</Link>
-              <div className="landing-account-menu">
-                <button
-                  className="landing-account-trigger"
-                  type="button"
-                  aria-haspopup="menu"
-                  aria-expanded={accountMenuOpen}
-                  onClick={() => setAccountMenuOpen((open) => !open)}
-                  onKeyDown={(event) => { if (event.key === "Escape") setAccountMenuOpen(false); }}
-                >
-                  <span className="landing-account-avatar" aria-hidden="true">{accountInitial}</span>
-                  <span className="landing-account-name">{accountName}</span>
-                  <ChevronDown size={15} aria-hidden="true" />
-                </button>
-                {accountMenuOpen && (
-                  <div className="landing-account-dropdown" role="menu">
-                    <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>Account settings</Link>
-                    <button type="button" role="menuitem" onClick={handleSignOut}>Sign out</button>
-                  </div>
-                )}
-              </div>
-            </>
-          ) : (
-            <>
-              <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">Sign in</Link>
-              <Link className="landing-button landing-button--primary landing-register" to="/register">Register</Link>
-            </>
-          )}
+          <div className="landing-header-actions">
+            {isAuthenticated ? (
+              <>
+                <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">{t("Go to dashboard")}</Link>
+                <div className="landing-account-menu">
+                  <button
+                    className="landing-account-trigger"
+                    type="button"
+                    aria-haspopup="menu"
+                    aria-expanded={accountMenuOpen}
+                    onClick={() => setAccountMenuOpen((open) => !open)}
+                    onKeyDown={(event) => { if (event.key === "Escape") setAccountMenuOpen(false); }}
+                  >
+                    <span className="landing-account-avatar" aria-hidden="true">{accountInitial}</span>
+                    <span className="landing-account-name">{accountName}</span>
+                    <ChevronDown size={15} aria-hidden="true" />
+                  </button>
+                  {accountMenuOpen && (
+                    <div className="landing-account-dropdown" role="menu">
+                      <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>{t("Account settings")}</Link>
+                      <button type="button" role="menuitem" onClick={handleSignOut}>{t("Sign out")}</button>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">{t("Sign in")}</Link>
+                <Link className="landing-button landing-button--primary landing-register" to="/register">{t("Register")}</Link>
+              </>
+            )}
+          </div>
         </div>
       </header>
 
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-hero-inner">
-          <div className="landing-copy">
-            <p className="landing-eyebrow">STUDENT APP + PARENT DASHBOARD</p>
-            <h1 id="landing-title">
-              <span>Help them build focus.</span>
-              <span className="landing-title-accent">Stay part of<br className="desktop-break" /> their progress.</span>
-            </h1>
-            <p className="landing-description">
-              FocusLens guides your child through study sessions and gives you shared summaries to support their progress.
-            </p>
-            <div className="landing-hero-actions">
-              <Link className="landing-button landing-button--primary landing-create-account" to="/register">Create parent account</Link>
-              <a className="landing-button landing-button--light landing-how-button" href="#student-app" onClick={(event) => scrollToSection(event, "#student-app")}>See how it works</a>
-            </div>
-            <a className="landing-student-link" href="https://tally.so/r/yXXaV0">
-              Student? Explore the app <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
-            </a>
-          </div>
-          <div className="landing-art" role="img" aria-label="FocusLens star mascot reading a book" onPointerMove={handleMascotPointerMove} onPointerDown={handleMascotPointerMove} onPointerLeave={resetMascotPointer}>
-            <div className="landing-art-float">
-              <div className="landing-art-poses" ref={mascotArtRef} aria-hidden="true">
-                {mascotPoses.map(([pose, src]) => (
-                  <img className={`landing-art-pose${mascotPose === pose ? " is-active" : ""}`} src={src} alt="" key={pose} draggable="false" />
-                ))}
+      <div className="landing-fold" data-sc-act="flow">
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-hero-light" data-sc-parallax="-.35" aria-hidden="true" />
+          <div className="landing-hero-inner">
+            <div className="landing-copy">
+              <p className="landing-eyebrow">{t("STUDENT APP + PARENT DASHBOARD")}</p>
+              <h1 id="landing-title">
+                <span>{t("Help them build focus.")}</span>
+                <span className="landing-title-accent">{arabic ? t("Stay part of their progress.") : <>Stay part of<br className="desktop-break" /> their progress.</>}</span>
+              </h1>
+              <p className="landing-description">
+                {t("FocusLens guides your child through study sessions and gives you shared summaries to support their progress.")}
+              </p>
+              <div className="landing-hero-actions">
+                <Link className="landing-button landing-button--primary landing-create-account" to="/register">{t("Create parent account")}</Link>
+                <a className="landing-button landing-button--light landing-how-button" href="#student-app" onClick={(event) => scrollToSection(event, "#student-app")}>{t("See how it works")}</a>
               </div>
+              <a className="landing-student-link" href="https://tally.so/r/yXXaV0">
+                {t("Student? Explore the app")} <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
+              </a>
             </div>
+            <HeroMascot />
           </div>
-        </div>
-        <div className="landing-waves" aria-hidden="true">
-          <img className="landing-wave landing-wave--top" src={topWave} alt="" />
-          <img className="landing-wave landing-wave--middle" src={middleWave} alt="" />
-          <img className="landing-wave landing-wave--bottom" src={bottomWave} alt="" />
-        </div>
-      </section>
-      <GettingStartedSection />
-
-      <LandingBenefitsSection />
-      <StudentJourneySection />
-      <FocusDistractionsSection />
-      <ParentConversationSection />
-      <ReasonsToReturnSection />
-      <LandingPricingSection />
-      <LandingFaqSection />
-      <LandingFinalCtaSection />
+          <div className="landing-waves" aria-hidden="true">
+            <img className="landing-wave landing-wave--top" data-sc-parallax=".4" src={topWave} alt="" />
+            <img className="landing-wave landing-wave--middle" data-sc-parallax=".8" src={middleWave} alt="" />
+            <img className="landing-wave landing-wave--bottom" data-sc-parallax="1.2" src={bottomWave} alt="" />
+          </div>
+        </section>
+      </div>
+      <div className="landing-fold" data-sc-act="flow"><GettingStartedSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><LandingBenefitsSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><StudentJourneySection /></div>
+      <div className="landing-fold" data-sc-act="flow"><FocusDistractionsSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><ParentConversationSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><ReasonsToReturnSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><LandingPricingSection /></div>
+      <div className="landing-fold" data-sc-act="flow"><LandingFaqSection /></div>
+      <div className="landing-fold"><LandingFinalCtaSection /></div>
       <LandingFooter />
 
     </main>

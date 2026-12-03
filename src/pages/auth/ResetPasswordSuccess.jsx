@@ -1,8 +1,10 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
 import logo from "../../assets/logo.png";
 import "../../css/auth/ResetPasswordSuccess.css";
 
 export default function ResetPasswordSuccess() {
+  const { t } = useLandingLanguage();
   return (
     <AuthLayout hideFooter>
       <div className="reset-password-success-wrapper">
@@ -28,7 +30,7 @@ export default function ResetPasswordSuccess() {
 
             <div className="reset-password-success-actions">
               <Button to="/sign-in">
-                Back to sign in
+                {t("Back to sign in")}
               </Button>
             </div>
 

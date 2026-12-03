@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "./landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -5,6 +6,8 @@ import LandingFinalCtaSection from "./LandingFinalCtaSection";
 import LandingFooter from "./LandingFooter";
 import { useAuth } from "../../context/useAuth";
 import brandMascot from "../../assets/logo.png";
+import paperMascot from "../../assets/landing/blue-section/mascot-paper-study.png";
+import digitalMascot from "../../assets/landing/blue-section/mascot-digital-study.png";
 import "../../css/landing/LandingPage.css";
 
 const navigation = [
@@ -15,6 +18,7 @@ const navigation = [
 ];
 
 export default function LandingCompatibilityPage() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -60,25 +64,25 @@ export default function LandingCompatibilityPage() {
   return (
     <main className="landing-page landing-compatibility-page">
       <header className="landing-header">
-        <Link className="landing-brand" to="/" aria-label="FocusLens home">
+        <Link className="landing-brand" to="/" aria-label={t("FocusLens home")}>
           <img src={brandMascot} alt="" />
           <span>FocusLens</span>
         </Link>
-        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label={t("Main navigation")}>
           {navigation.map(([label, href]) => (
-            <Link to={href} key={label} onClick={() => setMobileMenuOpen(false)}>{label}</Link>
+            <Link to={href} key={t(label)} onClick={() => setMobileMenuOpen(false)}>{t(label)}</Link>
           ))}
           <div className="landing-compatibility-mobile-actions">
             {isAuthenticated ? (
               <>
-                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>Go to dashboard</Link>
-                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>Account settings</Link>
-                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>Sign out</button>
+                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>{t("Go to dashboard")}</Link>
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>{t("Account settings")}</Link>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>{t("Sign out")}</button>
               </>
             ) : (
               <>
-                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>Sign in</Link>
-                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>Register</Link>
+                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>{t("Sign in")}</Link>
+                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>{t("Register")}</Link>
               </>
             )}
           </div>
@@ -87,7 +91,7 @@ export default function LandingCompatibilityPage() {
           ref={mobileToggleRef}
           className="landing-compatibility-menu-toggle"
           type="button"
-          aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-label={t(mobileMenuOpen ? "Close navigation menu" : "Open navigation menu")}
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
@@ -96,7 +100,7 @@ export default function LandingCompatibilityPage() {
         <div className="landing-header-actions">
           {isAuthenticated ? (
             <>
-              <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">Go to dashboard</Link>
+              <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">{t("Go to dashboard")}</Link>
               <div className="landing-account-menu">
                 <button className="landing-account-trigger" type="button" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)} onKeyDown={(event) => { if (event.key === "Escape") setAccountMenuOpen(false); }}>
                   <span className="landing-account-avatar" aria-hidden="true">{accountInitial}</span>
@@ -105,16 +109,16 @@ export default function LandingCompatibilityPage() {
                 </button>
                 {accountMenuOpen && (
                   <div className="landing-account-dropdown" role="menu">
-                    <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>Account settings</Link>
-                    <button type="button" role="menuitem" onClick={handleSignOut}>Sign out</button>
+                    <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>{t("Account settings")}</Link>
+                    <button type="button" role="menuitem" onClick={handleSignOut}>{t("Sign out")}</button>
                   </div>
                 )}
               </div>
             </>
           ) : (
             <>
-              <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">Sign in</Link>
-              <Link className="landing-button landing-button--primary landing-register" to="/register">Register</Link>
+              <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">{t("Sign in")}</Link>
+              <Link className="landing-button landing-button--primary landing-register" to="/register">{t("Register")}</Link>
             </>
           )}
         </div>
@@ -122,11 +126,11 @@ export default function LandingCompatibilityPage() {
 
       <section className="landing-compatibility-hero" aria-labelledby="compatibility-title">
         <div className="landing-compatibility-hero-inner">
-          <p className="landing-faq-intro-eyebrow">DEVICES &amp; STUDY MODES</p>
-          <h1 id="compatibility-title">Find the right setup for your family.</h1>
+          <p className="landing-faq-intro-eyebrow">{t("DEVICES & STUDY MODES")}</p>
+          <h1 id="compatibility-title">{t("Find the right setup for your family.")}</h1>
           <p className="landing-faq-intro-description">
-            A parent dashboard for shared progress.<br />
-            A student app for the study session. Here’s how the two fit together.
+            {t("A parent dashboard for shared progress.")}<br />
+            {t("A student app for the study session. Here’s how the two fit together.")}
           </p>
         </div>
       </section>
@@ -134,24 +138,24 @@ export default function LandingCompatibilityPage() {
       <section className="landing-compatibility-experiences" aria-labelledby="compatibility-experiences-title">
         <div className="landing-compatibility-experiences-inner">
           <h2 id="compatibility-experiences-title">
-            Two experiences. <span>One connected routine.</span>
+            {t("Two experiences.")} <span>{t("One connected routine.")}</span>
           </h2>
           <div className="landing-compatibility-experience-grid">
             <article className="landing-compatibility-experience-card">
-              <p className="landing-compatibility-card-eyebrow">FOR PARENTS</p>
-              <h3>Parent dashboard</h3>
+              <p className="landing-compatibility-card-eyebrow">{t("FOR PARENTS")}</p>
+              <h3>{t("Parent dashboard")}</h3>
               <p className="landing-compatibility-card-description">
-                A browser-based dashboard for creating your parent account, connecting a child and reviewing shared study summaries.
+                {t("A browser-based dashboard for creating your parent account, connecting a child and reviewing shared study summaries.")}
               </p>
-              <p className="landing-compatibility-card-setup">Intended setup: laptop or desktop browser</p>
+              <p className="landing-compatibility-card-setup">{t("Intended setup: laptop or desktop browser")}</p>
             </article>
             <article className="landing-compatibility-experience-card">
-              <p className="landing-compatibility-card-eyebrow">FOR STUDENTS</p>
-              <h3>Student app</h3>
+              <p className="landing-compatibility-card-eyebrow">{t("FOR STUDENTS")}</p>
+              <h3>{t("Student app")}</h3>
               <p className="landing-compatibility-card-description">
-                A mobile study experience for choosing a session, working with paper or digital material and reviewing progress.
+                {t("A mobile study experience for choosing a session, working with paper or digital material and reviewing progress.")}
               </p>
-              <p className="landing-compatibility-card-setup">Intended setup: mobile device</p>
+              <p className="landing-compatibility-card-setup">{t("Intended setup: mobile device")}</p>
             </article>
           </div>
         </div>
@@ -159,20 +163,22 @@ export default function LandingCompatibilityPage() {
 
       <section className="landing-compatibility-modes" aria-labelledby="compatibility-modes-title">
         <div className="landing-compatibility-modes-inner">
-          <h2 id="compatibility-modes-title">Study with paper or on screen.</h2>
+          <h2 id="compatibility-modes-title">{t("Study with paper or on screen.")}</h2>
           <p className="landing-compatibility-modes-intro">
-            Choose the mode that matches your study material. Available insights differ between modes.
+            {t("Choose the mode that matches your study material. Available insights differ between modes.")}
           </p>
           <div className="landing-compatibility-mode-list">
             <article className="landing-compatibility-mode-card">
-              <h3>Paper mode</h3>
-              <p>Keep a printed book open on the selected pages while FocusLens guides the session.</p>
-              <p className="landing-compatibility-mode-ready">Have ready: your printed material and the student app.</p>
+              <h3>{t("Paper mode")}</h3>
+              <p>{t("Keep a printed book open on the selected pages while FocusLens guides the session.")}</p>
+              <p className="landing-compatibility-mode-ready">{t("Have ready: your printed material and the student app.")}</p>
+              <img className="landing-compatibility-mode-icon" src={paperMascot} alt="" width="1312" height="1199" loading="lazy" decoding="async" />
             </article>
             <article className="landing-compatibility-mode-card">
-              <h3>Digital mode</h3>
-              <p>Read the selected study content in the app with session controls and learning checks.</p>
-              <p className="landing-compatibility-mode-ready">Have ready: your study file or selected digital content.</p>
+              <h3>{t("Digital mode")}</h3>
+              <p>{t("Read the selected study content in the app with session controls and learning checks.")}</p>
+              <p className="landing-compatibility-mode-ready">{t("Have ready: your study file or selected digital content.")}</p>
+              <img className="landing-compatibility-mode-icon" src={digitalMascot} alt="" width="1312" height="1199" loading="lazy" decoding="async" />
             </article>
           </div>
         </div>
@@ -180,14 +186,14 @@ export default function LandingCompatibilityPage() {
 
       <section className="landing-compatibility-start" aria-labelledby="compatibility-start-title">
         <div className="landing-compatibility-start-inner">
-          <h2 id="compatibility-start-title">See how to get started.</h2>
-          <p>Follow the setup guide or explore the student app before your first session.</p>
+          <h2 id="compatibility-start-title">{t("See how to get started.")}</h2>
+          <p>{t("Follow the setup guide or explore the student app before your first session.")}</p>
           <div className="landing-compatibility-start-actions">
             <Link className="landing-compatibility-start-primary" to="/get-started-connected">
-              Getting started guide
+              {t("Getting started guide")}
             </Link>
             <a className="landing-compatibility-start-secondary" href="https://tally.so/r/yXXaV0">
-              Explore the student app
+              {t("Explore the student app")}
             </a>
           </div>
         </div>

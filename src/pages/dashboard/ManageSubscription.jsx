@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { X } from "lucide-react";
@@ -54,6 +55,7 @@ function getRenewalDate(subscription) {
 }
 
 export default function ManageSubscription({ previewOnly = false, previewPlanId = "plus" }) {
+  const { t } = useLandingLanguage();
   const { user } = useAuth();
   const previewSubscription = previewSubscriptions[previewPlanId] || previewSubscriptions.plus;
   const [subscription, setSubscription] = useState(() => (
@@ -142,10 +144,10 @@ export default function ManageSubscription({ previewOnly = false, previewPlanId 
                 {subscription.cancelAtPeriodEnd ? "Cancels soon" : "Active"}
               </span>
             </div>
-            <div className="manage-plan-price"><strong>{price.toLocaleString("en-US")} EGP</strong><span>/ {billingCycle === "yearly" ? "year" : "month"}</span></div>
+            <div className="manage-plan-price"><strong>{price.toLocaleString("en-US")} EGP</strong><span>/ month</span></div>
             <p className="manage-plan-subtitle">{planSubtitle}</p>
             <div className="manage-plan-facts">
-              <div><span>Billing cycle</span><strong>{billingCycle === "yearly" ? "Yearly" : "Monthly"}</strong></div>
+              <div><span>Billing cycle</span><strong>{billingCycle === "yearly" ? "Monthly · 12-month commitment" : "Monthly"}</strong></div>
               <div><span>Next renewal</span><strong>{subscription.cancelAtPeriodEnd ? "No renewal" : formatDate(renewalDate)}</strong></div>
               <div><span>Next payment</span><strong>{subscription.cancelAtPeriodEnd ? "—" : `${price.toLocaleString("en-US")} EGP`}</strong></div>
             </div>
@@ -165,7 +167,7 @@ export default function ManageSubscription({ previewOnly = false, previewPlanId 
           ) : (
             <aside className="manage-family-callout family-slots-callout">
               <div><strong>{connectedSlots} of {childSlotLimit} child slots connected</strong><span>{usageCards.map((item) => item.name).join(", ")} each have their own analytics and allowances.</span></div>
-              <Link className="manage-soft-button" to={previewOnly ? "/children-preview" : "/children"}>Manage children</Link>
+              <Link className="manage-soft-button" to={previewOnly ? "/children-preview" : "/children"}>{t("Manage children")}</Link>
             </aside>
           )}
           </div>
@@ -202,7 +204,7 @@ export default function ManageSubscription({ previewOnly = false, previewPlanId 
               return (
                 <div className="manage-usage-child" key={item.id || item.name}>
                   <div className="manage-usage-child-heading"><strong>{item.name || childName}</strong><span className="manage-status-badge">{item.status || "Active"}</span></div>
-                  <div className="manage-meter-label"><span>Study sessions</span><strong>{sessionsRemaining} / {sessionsIncluded} left</strong></div>
+                  <div className="manage-meter-label"><span>{t("Study sessions")}</span><strong>{sessionsRemaining} / {sessionsIncluded} left</strong></div>
                   <div className="manage-meter"><span style={{ width: `${sessionUsedPercent}%` }} /></div>
                   <div className="manage-meter-label"><span>AI credits</span><strong>{creditsRemaining} / {creditsIncluded} left</strong></div>
                   <div className="manage-meter"><span style={{ width: `${creditUsedPercent}%` }} /></div>
@@ -218,7 +220,7 @@ export default function ManageSubscription({ previewOnly = false, previewPlanId 
       {showCancelConfirm && (
         <div className="manage-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowCancelConfirm(false); }}>
           <section className="manage-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-subscription-title">
-            <button className="manage-modal-close" type="button" aria-label="Close" onClick={() => setShowCancelConfirm(false)}><X size={18} /></button>
+            <button className="manage-modal-close" type="button" aria-label={t("Close")} onClick={() => setShowCancelConfirm(false)}><X size={18} /></button>
             <h2 id="cancel-subscription-title">Cancel subscription?</h2>
             <p>Your Plus plan will stay active until {formatDate(renewalDate)}. It won’t renew after that date.</p>
             <div className="manage-modal-actions"><button className="manage-secondary-button" type="button" onClick={() => setShowCancelConfirm(false)}>Keep subscription</button><button className="manage-danger-button" type="button" onClick={scheduleCancellation}>Confirm cancellation</button></div>
