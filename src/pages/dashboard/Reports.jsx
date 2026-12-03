@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -38,6 +39,7 @@ import people from "../../assets/people.png";
 import "../../css/dashboard/Reports.css";
 
 export default function Reports() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -235,7 +237,7 @@ export default function Reports() {
               <ReportsHeadingIcon />
               <div className="reports-title-content">
                 <span className="reports-eyebrow">✣ PARENT LEARNING VIEW</span>
-                <h1>Reports</h1>
+                <h1>{t("Reports")}</h1>
                 <p>Completed sessions shared by {childInfo.firstName || "your child"}.</p>
               </div>
             </div>
@@ -559,7 +561,7 @@ export default function Reports() {
                   onClick={() => setCurrentPage((page) => page - 1)}
                 >
                   <ChevronLeft size={15} />
-                  Previous
+                  {t("Previous")}
                 </button>
 
                 {Array.from({ length: totalPages }, (_, index) => index + 1).map(
@@ -580,7 +582,7 @@ export default function Reports() {
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((page) => page + 1)}
                 >
-                  Next
+                  {t("Next")}
                   <ChevronRight size={15} />
                 </button>
 
@@ -614,6 +616,7 @@ function mapSession(session) {
 }
 
 function ReportsUnavailable({ childName, onAction }) {
+  const { t } = useLandingLanguage();
   const isPending = Boolean(childName);
 
   return (
@@ -623,7 +626,7 @@ function ReportsUnavailable({ childName, onAction }) {
           <ReportsHeadingIcon />
           <div className="reports-title-content">
             <span className="reports-eyebrow">✣ Parent learning view</span>
-            <h1>Reports</h1>
+            <h1>{t("Reports")}</h1>
             <p>
               {isPending
                 ? `Reports will appear after ${childName} confirms the connection.`

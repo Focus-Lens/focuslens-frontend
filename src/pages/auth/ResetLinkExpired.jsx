@@ -1,7 +1,9 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
 import "../../css/auth/ResetLinkExpired.css";
 
 export default function ResetLinkExpired() {
+  const { t } = useLandingLanguage();
   return (
     <AuthLayout hideFooter>
       <div className="reset-link-expired-wrapper">
@@ -27,7 +29,7 @@ export default function ResetLinkExpired() {
                 secondary
                 to="/sign-in"
               >
-                Back to sign in
+                {t("Back to sign in")}
               </Button>
             </div>
 

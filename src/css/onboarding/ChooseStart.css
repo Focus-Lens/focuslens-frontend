@@ -31,7 +31,7 @@
 
 .choose-start-title {
   margin: 0;
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   font-family: "Nunito";
   font-size: 32px;
   font-weight: 700;
@@ -45,7 +45,7 @@
 
 .choose-start-subtitle {
   margin: 10px 0 33px;
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
   font-family: "Nunito";
   font-size: 14px;
   font-weight: 400;
@@ -54,7 +54,7 @@
 
 .choose-start-error {
   margin: 14px 0 0;
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
   font-size: 13px;
   line-height: 1.5;
   text-align: left;
@@ -73,9 +73,9 @@
   box-sizing: border-box;
   margin: 0 0 16px;
   padding: 17px 54px 17px 15px;
-  border: 1px solid #dedee5;
+  border: 1px solid var(--site-dark-border, #dedee5);
   border-radius: 18px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   text-align: left;
   cursor: pointer;
   transition:
@@ -86,7 +86,7 @@
 }
 
 .choose-start-option:hover {
-  border-color: #bfa5f8;
+  border-color: var(--site-dark-border, #bfa5f8);
 }
 
 /* الخيار ظاهر لكنه غير متاح للاختيار */
@@ -96,8 +96,8 @@
 }
 
 .choose-start-option:disabled:hover {
-  border-color: #dedee5;
-  background: #ffffff;
+  border-color: var(--site-dark-border, #dedee5);
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: none;
 }
 
@@ -107,7 +107,7 @@
 
 .choose-start-option.selected {
   border: 2px solid #7d39eb;
-  background: #f0e8ff;
+  background: var(--site-dark-tint, #f0e8ff);
   box-shadow: none;
 }
 
@@ -124,8 +124,8 @@
   justify-content: center;
   margin-right: 15px;
   border-radius: 14px;
-  background: #eee3ff;
-  color: #7d39eb;
+  background: var(--site-dark-tint, #eee3ff);
+  color: var(--site-dark-accent, #7d39eb);
 }
 
 .choose-start-option.selected .choose-start-icon {
@@ -150,7 +150,7 @@
 
 .choose-start-option-text b {
   margin: 0 0 5px;
-  color: #242428;
+  color: var(--site-dark-ink, #242428);
   font-family: "Nunito";
   font-size: 15px;
   font-weight: 500;
@@ -158,7 +158,7 @@
 }
 
 .choose-start-option-text small {
-  color: #686874;
+  color: var(--site-dark-muted, #686874);
   font-family: "Nunito";
   font-size: 13px;
   font-weight: 400;

@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -32,6 +33,7 @@ const FILTERS = ["All", "Alerts", "System"];
 const FILTER_VALUES = { All: 0, Alerts: 1, System: 2 };
 
 export default function Notifications() {
+  const { t } = useLandingLanguage();
   const { user } = useAuth();
   const [filter, setFilter] = useState("All");
   const [notifications, setNotifications] = useState([]);
@@ -108,7 +110,7 @@ export default function Notifications() {
               <span className="notifications-heading-icon"><img src={notificationBellImage} alt="" /></span>
               <div>
                 <div className="notifications-title-line">
-                  <h1>Notifications</h1>
+                  <h1>{t("Notifications")}</h1>
                   <span className="notifications-unread-count">{unreadCount} unread</span>
                 </div>
                 <p>Meaningful updates about {childName}’s learning activity.</p>

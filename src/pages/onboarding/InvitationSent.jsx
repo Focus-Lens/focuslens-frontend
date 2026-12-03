@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useChildProfile } from "../../context/useChildProfile";
@@ -15,6 +16,7 @@ import "../../css/onboarding/InvitationSent.css";
 import { copyText } from "../../services/clipboard";
 
 export default function InvitationSent() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isPreview = searchParams.get("preview") === "sent";
@@ -125,7 +127,7 @@ export default function InvitationSent() {
                 onClick={() => navigate("/overview", { replace: true })}
                 type="button"
               >
-                Go to dashboard
+                {t("Go to dashboard")}
               </button>
 
               {/* SECONDARY BUTTON */}

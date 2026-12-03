@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import DashboardHeader from "../../components/ui/DashboardHeader";
@@ -19,6 +20,7 @@ function formatDate(value) {
 }
 
 export default function CancelSubscription({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const { user } = useAuth();
   const [params] = useSearchParams();
   const location = useLocation();
@@ -83,7 +85,7 @@ export default function CancelSubscription({ previewOnly = false }) {
               <h2>Family stays active until {renewalDateShort}</h2>
               <p>On {renewalDate}, your account moves to Free. {retainedChildName} stays connected. The other {Math.max(children.length - 1, 0)} connections pause without deleting their history.</p>
               <dl className="cancel-plan-facts completed-plan-facts">
-                <div><dt>Current plan</dt><dd>{plan.name} · {currentPlanPrice.toLocaleString("en-US")} EGP / {subscription?.billingCycle === "yearly" ? "year" : "month"}</dd></div>
+                <div><dt>Current plan</dt><dd>{plan.name} · {currentPlanPrice.toLocaleString("en-US")} EGP / month</dd></div>
                 <div><dt>Upcoming plan</dt><dd>Free · 0 EGP</dd></div>
                 <div><dt>Child staying connected</dt><dd>{retainedChildName}</dd></div>
                 <div><dt>Effective date</dt><dd>{renewalDate}</dd></div>
@@ -120,7 +122,7 @@ export default function CancelSubscription({ previewOnly = false }) {
                 {children.find((child, index) => String(child.id || child.studentId || index) === selectedChild)?.name || "Selected child"} stays active · {children.filter((child, index) => String(child.id || child.studentId || index) !== selectedChild).map((child, index) => child.name || getStudentDisplayName(child, `Child ${index + 1}`)).join(" and ")} will be paused.
               </p>}
               <div className="cancel-review-actions">
-                <button className="cancel-secondary-button cancel-step-back" type="button" onClick={() => navigate(cancelPath)}>Back</button>
+                <button className="cancel-secondary-button cancel-step-back" type="button" onClick={() => navigate(cancelPath)}>{t("Back")}</button>
                 <button className="cancel-primary-button cancel-step-continue" type="button" onClick={confirmCancellation} disabled={!selectedChild}>{selectedChild ? "Confirm switch to Free" : "Select one child to continue"}</button>
               </div>
             </>

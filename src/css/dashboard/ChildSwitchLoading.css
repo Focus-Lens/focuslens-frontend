@@ -4,7 +4,7 @@
   margin-inline: auto;
   padding: 22px 55px 30px;
   box-sizing: border-box;
-  color: #29272e;
+  color: var(--site-dark-ink, #29272e);
 }
 
 .child-switch-loading > h1 {
@@ -23,18 +23,18 @@
   justify-content: center;
   gap: 5px;
   border-radius: 13px;
-  background: #f0e6ff;
+  background: var(--site-dark-tint, #f0e6ff);
 }
 
 .child-switch-loading-banner p {
   margin: 0;
-  color: #7829e5;
+  color: var(--site-dark-accent, #7829e5);
   font-size: 14px;
   line-height: 1.35;
 }
 
 .child-switch-loading-banner small {
-  color: #77717f;
+  color: var(--site-dark-muted, #77717f);
   font-size: 11px;
   line-height: 1.35;
 }
@@ -52,16 +52,16 @@
   flex-direction: column;
   justify-content: center;
   gap: 7px;
-  border: 1px solid #e9e7ed;
+  border: 1px solid var(--site-dark-border, #e9e7ed);
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 .child-switch-loading-line {
   display: block;
   height: 13px;
   border-radius: 5px;
-  background: #f3f3f5;
+  background: var(--site-dark-raised, #f3f3f5);
   animation: child-switch-shimmer 1.25s ease-in-out infinite;
 }
 

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import LegalPolicyNavbar from "../landing/LegalPolicyNavbar";
 import LandingFinalCtaSection from "../landing/LandingFinalCtaSection";
 import LandingFooter from "../landing/LandingFooter";
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { ParentLayout } from "../../components/ui/CommonUI";
 import { api } from "../../services/api";
 import "../../css/legal/LegalDocument.css";
@@ -20,23 +21,23 @@ const fallbackTerms = [
 ];
 
 const fallbackPrivacy = [
-  ["Information we collect", "Parent account information and relationship information used to provide the parent experience.\n[Legal review: confirm the final categories and required disclosures.]"],
-  ["How we use information", "Information is used to support account access, parent application features, and approved parent/student relationships. [Legal review: confirm the final purpose language.]"],
-  ["Parent and student relationships", "Connected account visibility follows the approved relationship between the parent and student. [Legal review: confirm relationship controls and disclosures.]"],
-  ["How information is shared", "[Legal review required: describe when information may be shared, with whom, and what safeguards or choices apply.]"],
-  ["Data security and retention", "[Legal review required: describe security practices and approved retention language without stating unverified guarantees or time periods.]"],
-  ["Privacy rights and choices", "[Legal review required: describe available privacy choices, request methods, eligibility, and any applicable limitations.]"],
-  ["Contact and policy updates", "[Legal review required: add approved contact details and explain how policy updates will be communicated.]"],
+  ["Information we collect", "We collect your name, email address and sign-in details. When you invite a student, we use the details you enter for their setup, such as their name, date of birth, grade and subjects. If you buy a subscription, we also keep billing and payment-status information."],
+  ["How we use information", "We use these details to manage your account, send account and invitation emails, and show shared study summaries in your dashboard. If you buy a plan, we use billing details to process the purchase and show its status."],
+  ["Parent and student relationships", "A student reviews the invitation and what the connection shares before approving it. While the connection is active, your dashboard can show shared study time, session summaries, progress and weekly goals."],
+  ["How information is shared", "We use service providers to host the website and send account emails. If you pay for a plan, you enter payment details on Paymob's checkout page. Where enabled, Vercel Web Analytics and Speed Insights help us understand website visits and performance."],
+  ["Data security and retention", "The dashboard requires sign-in and checks which student accounts are connected to yours before showing their shared information. If you request account deletion, FocusLens disables your account before it removes account records after the recovery window."],
+  ["Privacy choices", "In Profile & Account, you can edit your profile details or request account deletion. You can also change your password through the account recovery flow."],
+  ["Policy updates", "The current privacy information is available on this page. Use the Parent and Student tabs to see how FocusLens uses information in each account."],
 ];
 
 const fallbackStudentPrivacy = [
-  ["Information we collect", "Student account details, profile information, learning preferences, and study activity needed to provide the student app. [Legal review: confirm the final categories and required disclosures.]"],
-  ["How we use information", "Information is used to provide account access, set up the student experience, support study sessions, and show learning progress. [Legal review: confirm the final purpose language.]"],
-  ["Parent and student relationships", "A parent can view information made available through an approved connection. The student reviews the connection and the information shared before approving it. [Legal review: confirm relationship controls and disclosures.]"],
-  ["How information is shared", "[Legal review required: describe when student information may be shared, with whom, and what safeguards or choices apply.]"],
-  ["Data security and retention", "[Legal review required: describe security practices and approved retention language without stating unverified guarantees or time periods.]"],
-  ["Privacy rights and choices", "[Legal review required: describe student privacy choices, request methods, eligibility, and any applicable limitations.]"],
-  ["Contact and policy updates", "[Legal review required: add approved contact details and explain how policy updates will be communicated to students.]"],
+  ["Information we collect", "We collect your account and profile details, such as your name, email address, date of birth and grade. We also collect information about your study sessions, such as subjects, study time, activity during a session and answers to learning checks."],
+  ["How we use information", "We use this information to help you sign in, set up sessions and show your progress. When you use AI study tools, FocusLens can process the study material or messages you submit to provide learning checks or study help."],
+  ["Parent and student relationships", "You review what will be shared when you receive an invitation from a parent. If you approve the connection, the parent can see shared information such as study time, sessions, progress and weekly goals while the connection is active."],
+  ["How information is shared", "We use service providers to run FocusLens and deliver features such as account emails and AI study tools. Where enabled, Vercel Web Analytics and Speed Insights help us understand website visits and performance."],
+  ["Data security and retention", "FocusLens requires sign-in and checks account permissions before showing study information. If you request account deletion, FocusLens disables your account before it removes account records after the recovery window."],
+  ["Privacy choices", "You can edit your student profile and decide whether to accept a parent connection. Review the sharing details in the invitation before making that choice."],
+  ["Policy updates", "You can return to this page to read the current privacy information for student accounts."],
 ];
 
 function parseTerms(content) {
@@ -44,33 +45,54 @@ function parseTerms(content) {
   return lines.length < 2 ? fallbackTerms : lines.reduce((all, line, index) => index % 2 ? all : [...all, [line, lines[index + 1] || ""]], []);
 }
 
+function readPrivacySections(document) {
+  const lines = typeof document?.content === "string"
+    ? document.content.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    : [];
+  const sections = Array.isArray(document?.sections)
+    ? document.sections.map((item) => Array.isArray(item) ? item : [item?.title, item?.content])
+    : lines.length % 2 === 0
+      ? lines.flatMap((line, index) => index % 2 ? [] : [[line, lines[index + 1]]])
+      : [];
+
+  const reviewMarker = /\[\s*legal review\b/i;
+  return sections.length && sections.every((section) =>
+    [section[0], section[1]].every((field) => typeof field === "string" && field.trim() && !reviewMarker.test(field)),
+  ) ? sections : null;
+}
+
 export default function LegalDocument({ type }) {
+  const { arabic, t } = useLandingLanguage();
   const isPrivacy = type === "privacy";
   const location = useLocation();
   const [audience, setAudience] = useState("Parent");
   const [isTocOpen, setIsTocOpen] = useState(false);
   const [activeSectionId, setActiveSectionId] = useState("");
-  const [document, setDocument] = useState(null);
+  const [response, setResponse] = useState(null);
 
   useEffect(() => {
     let active = true;
-    setDocument(null);
     api(`/api/${isPrivacy ? "privacy" : "terms"}?audience=${audience}`, { auth: false })
-      .then((result) => active && setDocument(result))
-      .catch(() => active && setDocument({}));
+      .then((result) => active && setResponse({ audience, isPrivacy, result }))
+      .catch(() => active && setResponse({ audience, isPrivacy, result: null }));
     return () => { active = false; };
   }, [audience, isPrivacy]);
 
   const title = isPrivacy ? "Privacy Policy" : "Terms of Use";
-  const sections = isPrivacy
-    ? (document?.sections || (audience === "Student" ? fallbackStudentPrivacy : fallbackPrivacy)).map((item) => Array.isArray(item) ? item : [item.title, item.content])
-    : parseTerms(document?.content);
-  const updated = document?.publishedOnUtc
-    ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(document.publishedOnUtc))
-    : "[Month DD, YYYY]";
+  const document = response?.audience === audience && response.isPrivacy === isPrivacy ? response.result : null;
+  const publishedPrivacy = useMemo(() => isPrivacy ? readPrivacySections(document) : null, [document, isPrivacy]);
+  const sections = useMemo(() => isPrivacy
+    ? publishedPrivacy || (audience === "Student" ? fallbackStudentPrivacy : fallbackPrivacy)
+    : parseTerms(document?.content), [audience, document, isPrivacy, publishedPrivacy]);
+  const publishedOn = Date.parse(document?.publishedOnUtc);
+  const updated = isPrivacy
+    ? "Dec. 1st 2026"
+    : Number.isFinite(publishedOn)
+      ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(publishedOn)
+      : "[Month DD, YYYY]";
   const childId = new URLSearchParams(location.search).get("childId");
-  const sectionIds = sections.map(([heading]) => heading.replaceAll(" ", "-"));
-  const currentSectionId = activeSectionId || sectionIds[0] || "";
+  const sectionIds = useMemo(() => sections.map(([heading]) => heading.replaceAll(" ", "-")), [sections]);
+  const currentSectionId = sectionIds.includes(activeSectionId) ? activeSectionId : sectionIds[0] || "";
 
   useEffect(() => {
     let frame = 0;
@@ -94,7 +116,7 @@ export default function LegalDocument({ type }) {
       window.removeEventListener("scroll", updateActiveSection);
       window.removeEventListener("resize", updateActiveSection);
     };
-  }, [sectionIds.join("|")]);
+  }, [sectionIds]);
 
   function goToSection(event, heading) {
     event.preventDefault();
@@ -132,46 +154,59 @@ export default function LegalDocument({ type }) {
         <main className="legal-page">
           <header className="legal-policy-intro" id="legal-page-top">
             <div className="legal-policy-intro-inner">
-              <h1>{title}</h1>
-              <p>{isPrivacy ? "Learn what information FocusLens uses and how it is protected." : "The rules and responsibilities that apply when using FocusLens."}</p>
-              <small>Last updated: {updated}</small>
+              <h1>{t(title)}</h1>
+              <p>{t(isPrivacy ? "Learn what information FocusLens uses and how it is protected." : "The rules and responsibilities that apply when using FocusLens.")}</p>
+              <small>{t("Last updated:")} {t(updated)}</small>
             </div>
           </header>
           <div className="legal-policy-content">
-            <div className="legal-audience" role="tablist" aria-label="Choose policy audience">
+            <div className="legal-audience" role="tablist" aria-label={t("Choose policy audience")}>
               {["Parent", "Student"].map((option) => (
-                <button key={option} type="button" role="tab" aria-selected={audience === option} className={audience === option ? "active" : ""} onClick={() => setAudience(option)}>{option}</button>
+                <button key={option} type="button" role="tab" aria-selected={audience === option} className={audience === option ? "active" : ""} onClick={() => setAudience(option)}>{t(option)}</button>
               ))}
             </div>
             <div className="legal-summary-grid">
               <section className={audience === "Parent" ? "active" : ""}>
-                <b>Parent summary</b>
-                <p>FocusLens uses account and relationship information to provide the parent application experience, secure user access, and support parent/student relationships.</p>
+                <b>{t("Parent summary")}</b>
+                <p>{t(isPrivacy
+                  ? "FocusLens uses your account and invitation details so you can sign in, connect with your child and view their shared study progress."
+                  : "FocusLens uses account and relationship information to provide the parent application experience, secure user access, and support parent/student relationships.")}</p>
               </section>
               <section className={audience === "Student" ? "active" : ""}>
-                <b>Student summary</b>
-                <p>FocusLens uses account, profile, and learning preference information to provide the student application experience, secure user access, and support learning workflows.</p>
+                <b>{t("Student summary")}</b>
+                <p>{t(isPrivacy
+                  ? "FocusLens uses your profile and study activity to guide your sessions and show your progress. You can review what a parent will see before approving a connection."
+                  : "FocusLens uses account, profile, and learning preference information to provide the student application experience, secure user access, and support learning workflows.")}</p>
               </section>
             </div>
               <section key={audience} className="legal-document-card">
               <aside>
-                <b>On this page</b>
+                <b>{t("On this page")}</b>
                 <button type="button" className="legal-toc-toggle" aria-expanded={isTocOpen} onClick={() => setIsTocOpen((open) => !open)}>
-                  <span className="legal-toc-current"><small>On this page</small><strong>{sections.find(([heading]) => heading.replaceAll(" ", "-") === currentSectionId)?.[0] || ""}</strong></span>
+                  <span className="legal-toc-current"><small>{t("On this page")}</small><strong>{t(sections.find(([heading]) => heading.replaceAll(" ", "-") === currentSectionId)?.[0] || "")}</strong></span>
                   <span className="legal-toc-chevron" aria-hidden="true">⌄</span>
                 </button>
-                <nav className={`legal-toc-links${isTocOpen ? " is-open" : ""}`} aria-label="On this page">
+                <nav className={`legal-toc-links${isTocOpen ? " is-open" : ""}`} aria-label={t("On this page")}>
                   {sections.map(([heading]) => {
                     const id = heading.replaceAll(" ", "-");
-                    return <a key={heading} className={id === currentSectionId ? "active" : ""} href={`#${id}`} onClick={(event) => goToSection(event, heading)}>{heading}</a>;
+                    return <a key={heading} className={id === currentSectionId ? "active" : ""} href={`#${id}`} onClick={(event) => goToSection(event, heading)}>{t(heading)}</a>;
                   })}
                 </nav>
               </aside>
               <div className="legal-content">
-                {sections.map(([heading, content]) => <article id={heading.replaceAll(" ", "-")} key={heading}><h2>{heading}</h2><p>{content}</p></article>)}
+                {sections.map(([heading, content]) => {
+                  const copy = t(content);
+                  const englishFallback = arabic && copy === content && !/[\u0600-\u06ff]/.test(content);
+                  return (
+                    <article id={heading.replaceAll(" ", "-")} key={heading}>
+                      <h2>{t(heading)}</h2>
+                      <p lang={englishFallback ? "en" : undefined} dir={englishFallback ? "ltr" : undefined}>{copy}</p>
+                    </article>
+                  );
+                })}
               </div>
-              <p className="legal-note"><span aria-hidden="true">◈</span>{note}</p>
-              <a className="legal-back-to-top" href="#legal-page-top" onClick={backToTop}>Back to top ↑</a>
+              <p className="legal-note"><span aria-hidden="true">◈</span>{t(note)}</p>
+              <a className="legal-back-to-top" href="#legal-page-top" onClick={backToTop}>{t("Back to top ↑")}</a>
             </section>
           </div>
         </main>

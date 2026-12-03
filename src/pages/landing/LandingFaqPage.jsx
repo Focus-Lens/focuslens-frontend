@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "./landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
@@ -59,12 +60,12 @@ const faqSections = [
   },
   {
     id: "plans-pricing",
-    title: "Plans, sessions & AI credits",
+    title: "Plans & billing",
     questions: [
-      ["What is included in Free?", "Free includes one connected child, 10 study sessions per month and 30 AI credits per month, with core gamification and a one-child parent dashboard."],
-      ["How do sessions and AI credits differ?", "Study sessions and AI credits are separate monthly allowances. Sessions cover study use; AI credits are used for supported AI actions. The pricing cards show both allowances for each plan."],
-      ["How do Plus and Family compare?", "Plus includes one connected child, 50 sessions and 180 AI credits per month, weekly missions, full achievements and mascot levels 1–5. Family supports up to three children, with 50 sessions and 180 credits per child per month, separate analytics and a child switcher."],
-      ["Can I choose monthly or yearly billing?", "Yes. The pricing section offers monthly and yearly options in EGP. Yearly prices are billed as annual totals, while the session and AI-credit allowances still renew monthly. Review the selected billing period and plan details before continuing.", "Compare plans", "/#pricing"],
+      ["What is included in Free?", "Free includes Session Lock, comprehension checks, AI study support and study analytics for one student."],
+      ["What does Premium add?", "Premium gives one student more study sessions and more access to the AI study chatbot, plus progress reports, advanced personalization, notifications and enhanced parent insights."],
+      ["How do Premium and Family compare?", "Premium covers one student. Family provides Premium for up to three students, with individual profiles and reports in one parent dashboard."],
+      ["How does the yearly plan work?", "The yearly plan is a 12-month commitment billed monthly. It offers a 15% discount on the regular monthly rate, rounded to whole EGP.", "Compare plans", "/#pricing"],
     ],
   },
   {
@@ -87,6 +88,7 @@ const navigation = [
 ];
 
 export default function LandingFaqPage() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user, isAuthenticated, logout } = useAuth();
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -176,34 +178,34 @@ export default function LandingFaqPage() {
   return (
     <main className="landing-page landing-faq-placeholder-page">
       <header className="landing-header">
-        <Link className="landing-brand" to="/" aria-label="FocusLens home">
+        <Link className="landing-brand" to="/" aria-label={t("FocusLens home")}>
           <img src={brandMascot} alt="" />
           <span>FocusLens</span>
         </Link>
-        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label="Main navigation">
-          {navigation.map(([label, href]) => <a href={href} key={label} onClick={() => setMobileMenuOpen(false)}>{label}</a>)}
+        <nav ref={mobileNavRef} className={`landing-nav${mobileMenuOpen ? " is-open" : ""}`} aria-label={t("Main navigation")}>
+          {navigation.map(([label, href]) => <a href={href} key={t(label)} onClick={() => setMobileMenuOpen(false)}>{t(label)}</a>)}
           <div className="landing-mobile-actions">
             {isAuthenticated ? (
               <>
-                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>Go to dashboard</Link>
-                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>Account settings</Link>
-                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>Sign out</button>
+                <Link className="landing-button landing-button--primary" to="/overview" onClick={() => setMobileMenuOpen(false)}>{t("Go to dashboard")}</Link>
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>{t("Account settings")}</Link>
+                <button type="button" onClick={() => { setMobileMenuOpen(false); handleSignOut(); }}>{t("Sign out")}</button>
               </>
             ) : (
               <>
-                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>Sign in</Link>
-                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>Register</Link>
+                <Link className="landing-button landing-button--light" to="/sign-in" onClick={() => setMobileMenuOpen(false)}>{t("Sign in")}</Link>
+                <Link className="landing-button landing-button--primary" to="/register" onClick={() => setMobileMenuOpen(false)}>{t("Register")}</Link>
               </>
             )}
           </div>
         </nav>
-        <button ref={mobileToggleRef} className="landing-mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
+        <button ref={mobileToggleRef} className="landing-mobile-menu-toggle" type="button" aria-label={t(mobileMenuOpen ? "Close navigation menu" : "Open navigation menu")} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
           <span /><span /><span />
         </button>
         <div className="landing-header-actions">
           {isAuthenticated ? (
             <>
-              <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">Go to dashboard</Link>
+              <Link className="landing-button landing-button--primary landing-dashboard-link" to="/overview">{t("Go to dashboard")}</Link>
               <div className="landing-account-menu">
                 <button className="landing-account-trigger" type="button" aria-haspopup="menu" aria-expanded={accountMenuOpen} onClick={() => setAccountMenuOpen((open) => !open)} onKeyDown={(event) => { if (event.key === "Escape") setAccountMenuOpen(false); }}>
                   <span className="landing-account-avatar" aria-hidden="true">{accountInitial}</span>
@@ -212,31 +214,31 @@ export default function LandingFaqPage() {
                 </button>
                 {accountMenuOpen && (
                   <div className="landing-account-dropdown" role="menu">
-                    <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>Account settings</Link>
-                    <button type="button" role="menuitem" onClick={handleSignOut}>Sign out</button>
+                    <Link to="/profile" role="menuitem" onClick={() => setAccountMenuOpen(false)}>{t("Account settings")}</Link>
+                    <button type="button" role="menuitem" onClick={handleSignOut}>{t("Sign out")}</button>
                   </div>
                 )}
               </div>
             </>
           ) : (
             <>
-              <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">Sign in</Link>
-              <Link className="landing-button landing-button--primary landing-register" to="/register">Register</Link>
+              <Link className="landing-button landing-button--light landing-sign-in" to="/sign-in">{t("Sign in")}</Link>
+              <Link className="landing-button landing-button--primary landing-register" to="/register">{t("Register")}</Link>
             </>
           )}
         </div>
       </header>
       <section className="landing-faq-intro" aria-labelledby="faq-page-title">
         <div className="landing-faq-intro-inner">
-          <p className="landing-faq-intro-eyebrow">FOCUSLENS HELP CENTRE</p>
-          <h1 id="faq-page-title">FocusLens — Frequently Asked Questions</h1>
+          <p className="landing-faq-intro-eyebrow">{t("FOCUSLENS HELP CENTRE")}</p>
+          <h1 id="faq-page-title">{t("FocusLens — Frequently Asked Questions")}</h1>
           <p className="landing-faq-intro-description">
-            Answers about getting started, study sessions, parent connections and choosing a plan.
+            {t("Answers about getting started, study sessions, parent connections and choosing a plan.")}
           </p>
-          <nav className="landing-faq-jump" id="faq-topics" aria-label="Jump to FAQ topic">
-            <span className="landing-faq-jump-label">Jump to:</span>
+          <nav className="landing-faq-jump" id="faq-topics" aria-label={t("Jump to FAQ topic")}>
+            <span className="landing-faq-jump-label">{t("Jump to:")}</span>
             {faqTopics.map(([label, id]) => (
-              <a href={`#${id}`} key={id}>{label}</a>
+              <a href={`#${id}`} key={id}>{t(label)}</a>
             ))}
           </nav>
         </div>
@@ -244,7 +246,7 @@ export default function LandingFaqPage() {
       <div className="landing-full-faq-content">
         {faqSections.map((section, sectionIndex) => (
           <section className="landing-full-faq-section" id={section.id} aria-labelledby={`${section.id}-title`} key={section.id}>
-            <h2 id={`${section.id}-title`}>{section.title}</h2>
+            <h2 id={`${section.id}-title`}>{t(section.title)}</h2>
             <div className="landing-full-faq-list">
               {section.questions.map(([question, answer, actionLabel, actionHref], questionIndex) => {
                 const id = `faq-${sectionIndex}-${questionIndex}`;
@@ -253,29 +255,29 @@ export default function LandingFaqPage() {
                 return (
                   <article className={`landing-full-faq-item${isOpen ? " is-open" : ""}`} key={id}>
                     <button className="landing-full-faq-question" type="button" aria-expanded={isOpen} aria-controls={answerId} onClick={() => toggleFaq(id)}>
-                      <span>{question}</span>
+                      <span>{t(question)}</span>
                       <span className="landing-full-faq-icon" aria-hidden="true">{isOpen ? "−" : "+"}</span>
                     </button>
                     <div className="landing-full-faq-answer" id={answerId} aria-hidden={!isOpen}>
                       <div>
-                        <p>{answer}</p>
+                        <p>{t(answer)}</p>
                         {actionLabel && (actionHref
-                          ? <a className="landing-full-faq-action" href={actionHref}>{actionLabel} →</a>
-                          : <span className="landing-full-faq-action">{actionLabel} →</span>)}
+                          ? <a className="landing-full-faq-action" href={actionHref}>{t(actionLabel)} →</a>
+                          : <span className="landing-full-faq-action">{t(actionLabel)} →</span>)}
                       </div>
                     </div>
                   </article>
                 );
               })}
             </div>
-            <a className="landing-full-faq-back" href="#faq-page-title" onClick={scrollBackToTopics}>Back to topics ↑</a>
+            <a className="landing-full-faq-back" href="#faq-page-title" onClick={scrollBackToTopics}>{t("Back to topics ↑")}</a>
           </section>
         ))}
       </div>
       <section className="landing-faq-guide-cta" aria-labelledby="faq-guide-cta-title">
-        <h2 id="faq-guide-cta-title">See the steps, one at a time.</h2>
-        <p>Our visual guide takes you from creating a parent account to<br className="landing-faq-guide-break" /> connecting your child and starting a session.</p>
-        <Link to="/get-started-connected">Explore the Getting started guide →</Link>
+        <h2 id="faq-guide-cta-title">{t("See the steps, one at a time.")}</h2>
+        <p>{t("Our visual guide takes you from creating a parent account to connecting your child and starting a session.")}</p>
+        <Link to="/get-started-connected">{t("Explore the Getting started guide →")}</Link>
       </section>
       <LandingFinalCtaSection />
       <LandingFooter />

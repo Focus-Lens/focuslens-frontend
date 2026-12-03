@@ -11,9 +11,9 @@
   box-sizing: border-box;
 
   border-radius: 40px;
-  border: 1px solid #e3def0;
+  border: 1px solid var(--site-dark-border, #e3def0);
 
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 
   box-shadow: 0 18px 45px rgba(91, 51, 145, 0.06);
 }
@@ -45,7 +45,7 @@
 
   gap: 7px;
 
-  color: #5f5f69;
+  color: var(--site-dark-muted, #5f5f69);
 font-family: "Nunito";
   font-size: 12px;
   font-weight: 400;
@@ -63,21 +63,21 @@ font-family: "Nunito";
 
   flex-shrink: 0;
 
-  background: #f3f3f6;
+  background: var(--site-dark-raised, #f3f3f6);
 
-  color: #666673;
+  color: var(--site-dark-muted, #666673);
 
   font-size: 12px;
 }
 
 .review-child-step.completed
   .review-child-step-circle {
-  background: #f5f2fa;
-  color: #7d39eb;
+  background: var(--site-dark-raised, #f5f2fa);
+  color: var(--site-dark-accent, #7d39eb);
 }
 
 .review-child-step.active {
-  color: #7d39eb;
+  color: var(--site-dark-accent, #7d39eb);
 }
 
 .review-child-step.active
@@ -100,7 +100,7 @@ font-family: "Nunito";
 
   text-align: center;
 
-  color: #252525;
+  color: var(--site-dark-ink, #252525);
 
   font-size: 29px;
   line-height: 1.25;
@@ -115,7 +115,7 @@ font-family: "Nunito";
 
   text-align: center;
 
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
 
   font-size: 14px;
   line-height: 1.5;
@@ -153,16 +153,16 @@ font-family: "Nunito";
 
   padding: 17px 24px;
 
-  border: 1px solid #e3e2e8;
+  border: 1px solid var(--site-dark-border, #e3e2e8);
   border-radius: 16px;
 
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 .review-child-item-content h3 {
   margin: 0 0 5px;
 
-  color: #25252b;
+  color: var(--site-dark-ink, #25252b);
 
   font-size: 15px;
   line-height: 1.3;
@@ -174,7 +174,7 @@ font-family: "Nunito";
 .review-child-item-content p {
   margin: 0;
 
-  color: #666673;
+  color: var(--site-dark-muted, #666673);
 font-family: "Nunito";
   font-size: 13px;
   line-height: 1.4;
@@ -192,7 +192,7 @@ font-family: "Nunito";
 
   background: transparent;
 
-  color: #7d39eb;
+  color: var(--site-dark-accent, #7d39eb);
 
  font-family: "Nunito";
 
@@ -205,7 +205,7 @@ font-family: "Nunito";
 }
 
 .review-child-edit:hover {
-  color: #7130dc;
+  color: var(--site-dark-accent, #7130dc);
 }
 /* =========================
    NOTE
@@ -216,7 +216,7 @@ font-family: "Nunito";
 
   text-align: center;
 
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
 
   font-size: 14px;
 font-family: "Nunito";
@@ -253,9 +253,9 @@ font-family: "Nunito";
 
   border-radius: 26px;
 
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 
-  color: #7d39eb;
+  color: var(--site-dark-accent, #7d39eb);
 
   cursor: pointer;
 
@@ -265,7 +265,7 @@ font-family: "Nunito";
 }
 
 .review-child-back:hover {
-  background: #f4edff;
+  background: var(--site-dark-tint, #f4edff);
 }
 
 .review-child-confirm {

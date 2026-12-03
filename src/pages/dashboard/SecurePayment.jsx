@@ -1,9 +1,10 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CalendarDays, Check, CreditCard, Crown, RefreshCw, ShieldCheck, Smartphone } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { dashboardMockData } from "../../data/mockData";
-import { getPlanPrice, planCatalog, readPlanSelection } from "../../data/subscriptionPlans";
+import { getPlanPrice, planCatalog, readPlanSelection, yearlyCheckoutUnavailable } from "../../data/subscriptionPlans";
 import { api } from "../../services/api";
 import visaLogo from "../../assets/payments/visa.svg";
 import mastercardLogo from "../../assets/payments/mastercard.svg";
@@ -21,7 +22,7 @@ const methods = [
 
 function formatMoney(piasters, currency = "EGP") {
   const amount = Number(piasters) / 100;
-  return `${amount.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+  return `${amount.toLocaleString("en-EG", { maximumFractionDigits: 2 })} ${currency}`;
 }
 
 function formatDate(value) {
@@ -31,7 +32,14 @@ function formatDate(value) {
 }
 
 function planLabel(value) {
-  return value === "Family" ? "Family" : value === "Plus" ? "Plus" : "FocusLens";
+  return planCatalog.find((item) => item.id === value?.toLowerCase())?.name || value || "FocusLens";
+}
+
+function checkPaymentAmount(checkout, expectedAmountPiasters) {
+  if (checkout.status === "Pending" && expectedAmountPiasters != null &&
+      (checkout.amountPiasters !== expectedAmountPiasters || checkout.currency !== "EGP")) {
+    throw new Error("This price is not available at checkout yet. Return to Plans to review your options.");
+  }
 }
 
 function checkoutErrorMessage(error, fallback) {
@@ -51,6 +59,7 @@ function writeAttempt(attempt) {
 }
 
 export default function SecurePayment({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const selection = readPlanSelection();
@@ -58,6 +67,7 @@ export default function SecurePayment({ previewOnly = false }) {
   const plan = planCatalog.find((item) => item.id === planId && item.id !== "free") || planCatalog[1];
   const term = selection?.billingCycle === "yearly" ? "Yearly" : "Monthly";
   const price = getPlanPrice(plan, term === "Yearly" ? "yearly" : "monthly");
+  const checkoutUnavailable = term === "Yearly" && !previewOnly;
   const [billingOverview, setBillingOverview] = useState(null);
   const [selectedStudentIds, setSelectedStudentIds] = useState([]);
   const [studentsLoading, setStudentsLoading] = useState(!previewOnly);
@@ -75,7 +85,8 @@ export default function SecurePayment({ previewOnly = false }) {
   const cardAvailable = Boolean(billingOverview?.cardAvailable);
   const walletAvailable = Boolean(billingOverview?.walletAvailable);
   const selectedStudents = useMemo(() => new Set(selectedStudentIds), [selectedStudentIds]);
-  const selectionFingerprint = `${plan.id}|${term}|${method}|${[...selectedStudentIds].sort().join(",")}|${billingPhoneNumber.trim()}`;
+  const expectedAmountPiasters = Math.round(price * 100);
+  const selectionFingerprint = `${plan.id}|${term}|${method}|${[...selectedStudentIds].sort().join(",")}|${billingPhoneNumber.trim()}|${expectedAmountPiasters}`;
   const returnedCheckoutId = params.get("checkoutId");
   const isPreviewOutcome = previewOnly && ["success", "pending", "failed"].includes(params.get("card-status"));
   const previewData = previewOnly ? {
@@ -106,6 +117,8 @@ export default function SecurePayment({ previewOnly = false }) {
     setError("");
     try {
       const result = await api(`/api/payments/checkouts/${encodeURIComponent(id)}`);
+      const saved = readAttempt();
+      if (saved?.checkoutId === id) checkPaymentAmount(result, saved.expectedAmountPiasters);
       setCheckout(result);
       setCheckoutId(result.checkoutId || id);
       writeAttempt({ ...(readAttempt() || {}), checkoutId: result.checkoutId || id, response: result });
@@ -158,8 +171,9 @@ export default function SecurePayment({ previewOnly = false }) {
   async function startCheckout(event) {
     event.preventDefault();
     if (previewOnly) return;
+    if (checkoutUnavailable) return;
     if (!selectedStudentIds.length || selectedStudentIds.length > maxStudents || new Set(selectedStudentIds).size !== selectedStudentIds.length) {
-      setError(isFamily ? "Select one to three eligible children for your Family plan." : "Select one connected child for your Plus plan.");
+      setError(isFamily ? "Select one to three eligible children for Family." : "Select one connected child for Premium.");
       return;
     }
     if (checkout?.status === "Pending" && checkoutId) {
@@ -174,6 +188,7 @@ export default function SecurePayment({ previewOnly = false }) {
         saved = {
           checkoutId: crypto.randomUUID(),
           fingerprint: selectionFingerprint,
+          expectedAmountPiasters,
           request: {
             plan: isFamily ? "Family" : "Plus",
             term,
@@ -186,6 +201,7 @@ export default function SecurePayment({ previewOnly = false }) {
       }
       setCheckoutId(saved.checkoutId);
       const result = await api("/api/payments/checkouts", { method: "POST", body: { checkoutId: saved.checkoutId, ...saved.request } });
+      checkPaymentAmount(result, expectedAmountPiasters);
       setCheckout(result);
       writeAttempt({ ...saved, response: result });
       if (result.status === "Pending" && result.checkoutUrl) {
@@ -212,6 +228,7 @@ export default function SecurePayment({ previewOnly = false }) {
     setError("");
     try {
       const result = await api("/api/payments/checkouts", { method: "POST", body: { checkoutId: saved.checkoutId, ...saved.request } });
+      checkPaymentAmount(result, saved.expectedAmountPiasters);
       setCheckout(result);
       writeAttempt({ ...saved, response: result });
       if (result.status === "Pending" && result.checkoutUrl) {
@@ -252,8 +269,8 @@ export default function SecurePayment({ previewOnly = false }) {
               <h2>{currentStatus === "paid" || currentStatus === "success" ? "Payment successful" : currentStatus === "failed" ? "Payment failed" : "Payment pending"}</h2>
               <p className="card-payment-modal-subtitle">{currentStatus === "pending" ? "The provider has not confirmed this payment yet. Refresh to check again." : currentStatus === "failed" ? "The payment was not completed. You can start a new attempt with the same plan." : checkout?.isSandbox ? "This was a test payment." : "Your payment has been confirmed by FocusLens."}</p>
               {(checkout || previewOnly) && <div className="card-payment-summary">
-                <div><span><span className="card-payment-summary-icon"><Crown size={15} /></span>Plan</span><strong>{planLabel(checkout?.plan || (plan.id === "family" ? "Family" : "Plus"))}</strong></div>
-                <div><span><span className="card-payment-summary-icon"><CreditCard size={15} /></span>Amount</span><strong>{checkout ? formatMoney(checkout.amountPiasters, checkout.currency) : `${price.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP`}</strong></div>
+                <div><span><span className="card-payment-summary-icon"><Crown size={15} /></span>Plan</span><strong>{checkout ? planLabel(checkout.plan) : plan.name}</strong></div>
+                <div><span><span className="card-payment-summary-icon"><CreditCard size={15} /></span>Amount</span><strong>{checkout ? formatMoney(checkout.amountPiasters, checkout.currency) : `${price.toLocaleString("en-EG")} EGP`}</strong></div>
                 {checkout && <div><span><span className="card-payment-summary-icon"><Smartphone size={15} /></span>Method</span><strong>{checkout.method === "MobileWallet" ? "Mobile wallet" : "Card"}</strong></div>}
                 {(checkout?.paidThroughUtc) && <div><span><span className="card-payment-summary-icon"><CalendarDays size={15} /></span>Paid through</span><strong>{formatDate(checkout.paidThroughUtc)}</strong></div>}
                 {checkout?.isSandbox && <div><span><span className="card-payment-summary-icon"><ShieldCheck size={15} /></span>Environment</span><strong>Test payment</strong></div>}
@@ -268,7 +285,7 @@ export default function SecurePayment({ previewOnly = false }) {
             </div>
           ) : (
             <form onSubmit={startCheckout}>
-              <div className="secure-payment-plan-summary"><strong>{plan.name} · {term}</strong><span>{price.toLocaleString("en-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EGP</span></div>
+              <div className="secure-payment-plan-summary"><strong>{plan.name} · {term}</strong><span>{price.toLocaleString("en-EG")} EGP / month</span></div>
               <fieldset className="payment-beneficiaries" disabled={studentsLoading || busy}>
                 <legend>Choose {isFamily ? "one to three children" : "one child"}</legend>
                 {studentsLoading ? <p>Loading billing and linked children…</p> : students.length === 0 ? <p>No eligible linked children are available for this plan.</p> : students.map((student) => {
@@ -293,9 +310,10 @@ export default function SecurePayment({ previewOnly = false }) {
               </div>
 
               <label className="secure-payment-field billing-phone-field"><span>Billing phone (optional)</span><input type="tel" autoComplete="tel" inputMode="tel" value={billingPhoneNumber} onChange={(event) => setBillingPhoneNumber(event.target.value)} placeholder="Add a phone if your account needs one" /></label>
+              {checkoutUnavailable && <p className="secure-payment-error" role="status">{yearlyCheckoutUnavailable}</p>}
               {error && <p className="secure-payment-error" role="alert">{error}</p>}
               {checkout?.status === "Pending" && <div className="payment-pending-inline"><p>Your checkout is pending. Check its status before starting another payment.</p><button type="button" disabled={busy} onClick={() => refreshCheckout(checkoutId)}>Refresh status</button></div>}
-              <div className="secure-payment-actions"><Link className="secure-payment-back" to={backPath}>Back</Link><button className="secure-payment-pay" type="submit" disabled={busy || studentsLoading || students.length === 0 || selectedStudentIds.length === 0 || checkout?.status === "Pending" || (method === "Card" ? !cardAvailable : !walletAvailable)}>{busy ? "Opening secure checkout…" : error && checkoutId ? "Retry same attempt" : "Continue to Paymob"}</button></div>
+              <div className="secure-payment-actions"><Link className="secure-payment-back" to={backPath}>{t("Back")}</Link><button className="secure-payment-pay" type="submit" disabled={checkoutUnavailable || busy || studentsLoading || students.length === 0 || selectedStudentIds.length === 0 || checkout?.status === "Pending" || (method === "Card" ? !cardAvailable : !walletAvailable)}>{busy ? "Opening secure checkout…" : error && checkoutId ? "Retry same attempt" : "Continue to Paymob"}</button></div>
             </form>
           )}
         </section>

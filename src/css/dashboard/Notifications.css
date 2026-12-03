@@ -1,7 +1,7 @@
 .notifications-page {
   min-height: 100vh;
-  background: #fff;
-  color: #28252e;
+  background: var(--site-dark-surface, #fff);
+  color: var(--site-dark-ink, #28252e);
   font-family: "Nunito", sans-serif;
 }
 
@@ -40,7 +40,7 @@
   place-items: center;
   border: 1px solid #8138f4;
   border-radius: 12px;
-  background: #fff;
+  background: var(--site-dark-surface, #fff);
   color: #9a62ef;
   box-shadow: inset 0 -4px 0 #f6f0ff;
 }
@@ -54,7 +54,7 @@
 .notifications-title-line { gap: 12px; }
 .notifications-title-line h1 {
   margin: 0;
-  color: #211f25;
+  color: var(--site-dark-ink, #211f25);
   font-size: 30px;
   font-weight: 800;
   letter-spacing: -.6px;
@@ -63,8 +63,8 @@
 .notifications-unread-count {
   padding: 5px 12px;
   border-radius: 999px;
-  background: #f0e5ff;
-  color: #7130dc;
+  background: var(--site-dark-tint, #f0e5ff);
+  color: var(--site-dark-accent, #7130dc);
   font-size: 12px;
   font-weight: 700;
   white-space: nowrap;
@@ -72,7 +72,7 @@
 
 .notifications-heading p {
   margin: 6px 0 0;
-  color: #696572;
+  color: var(--site-dark-muted, #696572);
   font-size: 14px;
 }
 
@@ -82,10 +82,10 @@
   flex: 0 0 auto;
   display: grid;
   place-items: center;
-  border: 1px solid #e8e2f1;
+  border: 1px solid var(--site-dark-border, #e8e2f1);
   border-radius: 50%;
-  background: #f1e9fc;
-  color: #7130dc;
+  background: var(--site-dark-tint, #f1e9fc);
+  color: var(--site-dark-accent, #7130dc);
   font-size: 12px;
   font-weight: 700;
 }
@@ -99,9 +99,9 @@
 .notifications-tabs {
   gap: 4px;
   padding: 4px;
-  border: 1px solid #e8e4ee;
+  border: 1px solid var(--site-dark-border, #e8e4ee);
   border-radius: 999px;
-  background: #fff;
+  background: var(--site-dark-surface, #fff);
 }
 
 .notifications-tabs button {
@@ -111,7 +111,7 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: #5f5a68;
+  color: var(--site-dark-muted, #5f5a68);
   font: 600 13px "Nunito", sans-serif;
   cursor: pointer;
   transition: background .18s ease, color .18s ease;
@@ -128,10 +128,10 @@
   align-items: center;
   gap: 7px;
   padding: 9px 13px;
-  border: 1px solid #e8e4ee;
+  border: 1px solid var(--site-dark-border, #e8e4ee);
   border-radius: 999px;
-  background: #fff;
-  color: #7130dc;
+  background: var(--site-dark-surface, #fff);
+  color: var(--site-dark-accent, #7130dc);
   font: 700 12px "Nunito", sans-serif;
   cursor: pointer;
 }
@@ -151,7 +151,7 @@
   gap: 12px;
   border: 1px solid #a7f52e;
   border-radius: 20px;
-  background: #fff;
+  background: var(--site-dark-surface, #fff);
   transition: border-color .18s ease, box-shadow .18s ease;
 }
 
@@ -166,8 +166,8 @@
   place-items: center;
   border: 1px solid #8138f4;
   border-radius: 8px;
-  color: #7130dc;
-  background: #fff;
+  color: var(--site-dark-accent, #7130dc);
+  background: var(--site-dark-surface, #fff);
 }
 
 .notification-page-icon img {
@@ -177,11 +177,11 @@
   object-fit: contain;
 }
 
-.notification-page-icon.tone-gold { color: #ba8a23; background: #fffaf0; }
-.notification-page-icon.tone-lavender { color: #7153ab; background: #f6f1ff; }
-.notification-page-icon.tone-green { color: #348a51; background: #f1fbf2; }
-.notification-page-icon.tone-blue { color: #6074b0; background: #f2f6ff; }
-.notification-page-icon.tone-violet { color: #8138f4; background: #f7f1ff; }
+.notification-page-icon.tone-gold { color: var(--site-dark-warning, #ba8a23); background: var(--site-dark-surface, #fffaf0); }
+.notification-page-icon.tone-lavender { color: var(--site-dark-accent, #7153ab); background: var(--site-dark-surface, #f6f1ff); }
+.notification-page-icon.tone-green { color: var(--site-dark-success, #348a51); background: var(--site-dark-raised, #f1fbf2); }
+.notification-page-icon.tone-blue { color: var(--site-dark-info, #6074b0); background: var(--site-dark-surface, #f2f6ff); }
+.notification-page-icon.tone-violet { color: var(--site-dark-accent, #8138f4); background: var(--site-dark-surface, #f7f1ff); }
 
 .notification-page-copy { min-width: 0; }
 .notification-page-main {
@@ -201,7 +201,7 @@
 .notification-page-title-row { gap: 10px; min-width: 0; }
 .notification-page-title-row strong {
   overflow: hidden;
-  color: #24222a;
+  color: var(--site-dark-ink, #24222a);
   font-size: 16px;
   font-weight: 700;
   text-overflow: ellipsis;
@@ -218,7 +218,7 @@
 .notification-page-message {
   overflow: hidden;
   max-width: 100%;
-  color: #696572;
+  color: var(--site-dark-muted, #696572);
   font-size: 13px;
   line-height: 1.5;
   text-overflow: ellipsis;
@@ -235,27 +235,27 @@
 }
 
 .notification-page-meta time {
-  color: #696572;
+  color: var(--site-dark-muted, #696572);
   font-size: 11px;
   white-space: nowrap;
 }
 
 .notification-page-meta a {
-  color: #7130dc;
+  color: var(--site-dark-accent, #7130dc);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
 }
 
-.notification-page-meta a:hover { color: #4f1da9; }
-.notifications-error { margin: -16px 0 18px; color: #a12c38; font-size: 13px; }
+.notification-page-meta a:hover { color: var(--site-dark-accent, #4f1da9); }
+.notifications-error { margin: -16px 0 18px; color: var(--site-dark-error, #a12c38); font-size: 13px; }
 
 .notification-skeleton {
   height: 88px;
-  border: 1px solid #efedf3;
+  border: 1px solid var(--site-dark-border, #efedf3);
   border-radius: 20px;
-  background: linear-gradient(90deg, #f5f3f8 25%, #fbfaff 50%, #f5f3f8 75%);
+  background: linear-gradient(90deg, var(--site-dark-raised, #f5f3f8) 25%, var(--site-dark-surface, #fbfaff) 50%, var(--site-dark-raised, #f5f3f8) 75%);
   background-size: 200% 100%;
   animation: notifications-shimmer 1.2s ease-in-out infinite;
 }
@@ -266,9 +266,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  border: 1px solid #efedf3;
+  border: 1px solid var(--site-dark-border, #efedf3);
   border-radius: 20px;
-  color: #696572;
+  color: var(--site-dark-muted, #696572);
   text-align: center;
 }
 
@@ -278,11 +278,11 @@
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #f2eafe;
-  color: #8138f4;
+  background: var(--site-dark-tint, #f2eafe);
+  color: var(--site-dark-accent, #8138f4);
 }
 
-.notifications-empty h2 { margin: 14px 0 4px; color: #28252e; font-size: 19px; }
+.notifications-empty h2 { margin: 14px 0 4px; color: var(--site-dark-ink, #28252e); font-size: 19px; }
 .notifications-empty p { margin: 0; font-size: 13px; }
 
 @keyframes notifications-shimmer {

@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import GoogleAuthButton from "../../components/ui/GoogleAuthButton";
@@ -17,6 +18,7 @@ import TermsPrivacyModal from "../../components/ui/TermsPrivacyModal";
 import "../../css/auth/CreateParentAccount.css";
 
 export default function CreateParentAccount() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { login } = useAuth();
 
@@ -271,13 +273,13 @@ export default function CreateParentAccount() {
           </div>
 
           {isGoogleSigningIn && (
-            <p className="auth-subtitle" role="status">Signing you in with Google…</p>
+            <p className="auth-subtitle" role="status">{t("Signing you in with Google…")}</p>
           )}
 
           {googleError && <p className="email-error">{googleError}</p>}
 
           <p className="already-account">
-            Already have an account? <Link to="/sign-in">Sign in</Link>
+            Already have an account? <Link to="/sign-in">{t("Sign in")}</Link>
           </p>
         </Card>
       </section>

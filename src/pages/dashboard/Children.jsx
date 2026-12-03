@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Plus } from "lucide-react";
@@ -69,6 +70,7 @@ const previewChildDetails = {
 };
 
 export default function Children({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { resetChild } = useChildProfile();
@@ -254,7 +256,7 @@ export default function Children({ previewOnly = false }) {
           <ParentLayout>
             <main className="children-page" aria-busy="true">
               <header className="children-heading">
-                <div><h1>Children</h1><p>Loading your child&apos;s profile…</p></div>
+                <div><h1>{t("Children")}</h1><p>Loading your child&apos;s profile…</p></div>
               </header>
             </main>
           </ParentLayout>
@@ -281,7 +283,7 @@ export default function Children({ previewOnly = false }) {
         <ParentLayout>
           <main className="children-page" aria-busy="true">
             <header className="children-heading">
-              <div><h1>Children</h1><p>Loading your child&apos;s profile…</p></div>
+              <div><h1>{t("Children")}</h1><p>Loading your child&apos;s profile…</p></div>
             </header>
           </main>
         </ParentLayout>
@@ -310,7 +312,7 @@ export default function Children({ previewOnly = false }) {
         <main className="children-page">
           <header className="children-heading">
             <div>
-              <h1>Children</h1>
+              <h1>{t("Children")}</h1>
 
               <p>
                 View your child&apos;s profile, connection and access status.
@@ -371,7 +373,7 @@ export default function Children({ previewOnly = false }) {
 
                       <div>
                         <span>Relationship</span>
-                        <b>Parent</b>
+                        <b>{t("Parent")}</b>
                       </div>
                     </div>
 
@@ -729,7 +731,7 @@ export default function Children({ previewOnly = false }) {
                           feedbackTimer.current = null;
                           setFeedback(null);
                         }}
-                        aria-label="Close"
+                        aria-label={t("Close")}
                       >
                         ×
                       </button>

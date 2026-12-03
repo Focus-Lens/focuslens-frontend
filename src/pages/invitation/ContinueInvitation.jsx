@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { AuthLayout, Button } from "../../components/ui/CommonUI";
 import { useLocation, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -5,6 +6,7 @@ import { resolveAccessInvitation } from "../../services/api";
 import "../../css/invitation/ContinueInvitation.css";
 
 export default function ContinueInvitation() {
+  const { t } = useLandingLanguage();
   const { token: routeToken } = useParams();
   const token = routeToken || sessionStorage.getItem("pendingInvitationToken");
   const location = useLocation();
@@ -34,12 +36,12 @@ export default function ContinueInvitation() {
 
           <div className="continue-invitation-actions">
             <div className="continue-invitation-button1">
-              <Button to="/register">Create a parent account</Button>
+              <Button to="/register">{t("Create a parent account")}</Button>
             </div>
 
             <div className="continue-invitation-button2">
               <Button secondary to="/sign-in">
-                Sign in
+                {t("Sign in")}
               </Button>
             </div>
           </div>

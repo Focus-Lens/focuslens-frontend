@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
@@ -7,6 +8,7 @@ import { markSetupDeferred } from "../../services/setupDeferral";
 import logo from "../../assets/logo.png";
 import "../../css/auth/AccountCreated.css"
 export default function AccountCreated() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
   const checkoutPath = getPaidPlanCheckoutPath();
@@ -49,7 +51,7 @@ export default function AccountCreated() {
 
         <div className="account-created-actions">
           <Button onClick={handleContinue}>
-            Continue
+            {t("Continue")}
           </Button>
 
           <Button

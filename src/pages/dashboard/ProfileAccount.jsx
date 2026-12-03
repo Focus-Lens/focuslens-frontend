@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -22,6 +23,7 @@ function toProfile(user) {
 }
 
 export default function ProfileAccount() {
+  const { t } = useLandingLanguage();
   const { logout, refreshUser, user: signedInUser } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -207,7 +209,7 @@ export default function ProfileAccount() {
               <button
                 onClick={() => setMessage(null)}
                 type="button"
-                aria-label="Close"
+                aria-label={t("Close")}
               >
                 ×
               </button>
@@ -295,7 +297,7 @@ export default function ProfileAccount() {
                         onClick={cancelEditing}
                         type="button"
                       >
-                        Cancel
+                        {t("Cancel")}
                       </button>
 
                       <button
@@ -324,7 +326,7 @@ export default function ProfileAccount() {
                   </label>
 
                   <label>
-                    <span>Email address</span>
+                    <span>{t("Email address")}</span>
 
                     <input
                       disabled
@@ -353,7 +355,7 @@ export default function ProfileAccount() {
 
                 <div className="profile-row">
                   <div>
-                    <b>Password</b>
+                    <b>{t("Password")}</b>
                     <small>Last updated recently</small>
                   </div>
 
@@ -371,13 +373,13 @@ export default function ProfileAccount() {
                   </div>
 
                   <button type="button" onClick={signOut}>
-                    Sign out
+                    {t("Sign out")}
                   </button>
                 </div>
               </section>
 
               <section className="profile-card notifications-card">
-                <h2>Notifications</h2>
+                <h2>{t("Notifications")}</h2>
 
                 <div className="profile-toggle-row">
                   <div>
@@ -494,7 +496,7 @@ export default function ProfileAccount() {
             {deleteError && <p className="delete-account-error">{deleteError}</p>}
             <div className="delete-account-actions">
               <button className="delete-account-cancel" disabled={isDeleting} onClick={() => setShowDeleteConfirmation(false)} type="button">
-                Cancel
+                {t("Cancel")}
               </button>
               <button className="delete-account-confirm" disabled={isDeleting} onClick={deleteAccount} type="button">
                 {isDeleting ? "Deleting account…" : "Delete parent account"}

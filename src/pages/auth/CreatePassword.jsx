@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthLayout, Button, Card } from "../../components/ui/CommonUI";
@@ -14,6 +15,7 @@ import { ChevronLeft } from "lucide-react";
 import "../../css/auth/CreatePassword.css";
 
 export default function CreatePassword() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
 
   const [password, setPassword] = useState("");
@@ -117,7 +119,7 @@ export default function CreatePassword() {
         ========================= */}
 
         <label className="password-field">
-          <span>Password</span>
+          <span>{t("Password")}</span>
 
           <div
             className={`password-input-wrap ${
@@ -165,7 +167,7 @@ export default function CreatePassword() {
         ========================= */}
 
         <label className="password-field">
-          <span>Confirm password</span>
+          <span>{t("Confirm password")}</span>
 
           <div
             className={`password-input-wrap ${

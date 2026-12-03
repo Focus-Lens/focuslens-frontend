@@ -1,7 +1,7 @@
 .invite-shell {
   min-height: 100vh;
-  background: #ffffff;
-  color: #292630;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #292630);
   font-family: "Nunito", sans-serif;
 }
 
@@ -21,15 +21,15 @@
   justify-content: space-between;
   padding: 0 49px;
   box-sizing: border-box;
-  border-bottom: 1px solid #dedde2;
-  background: #f8f8fa;
+  border-bottom: 1px solid var(--site-dark-border, #dedde2);
+  background: var(--site-dark-surface, #f8f8fa);
 }
 
 .invite-brand {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #24232a;
+  color: var(--site-dark-ink, #24232a);
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -.55px;
@@ -48,10 +48,10 @@
   gap: 8px;
   min-height: 34px;
   padding: 0 13px 0 5px;
-  border: 1px solid #e3e1e8;
+  border: 1px solid var(--site-dark-border, #e3e1e8);
   border-radius: 999px;
-  background: #ffffff;
-  color: #55515d;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-muted, #55515d);
   font-size: 12px;
   text-decoration: none;
 }
@@ -62,7 +62,7 @@
   height: 26px;
   place-items: center;
   border-radius: 50%;
-  background: #efe5ff;
+  background: var(--site-dark-tint, #efe5ff);
   color: rgba(125, 57, 235, 1);
   font-size: 11px;
   font-weight: 700;
@@ -84,7 +84,7 @@
       rgba(124, 53, 233, 0.1) 0%,
       transparent 27%
     ),
-    #ffffff;
+    var(--site-dark-surface, #ffffff);
 }
 
 .invite-page {
@@ -97,9 +97,9 @@
   width: 100%;
   padding: 48px;
   box-sizing: border-box;
-  border: 1px solid #e3def0;
+  border: 1px solid var(--site-dark-border, #e3def0);
   border-radius: 40px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: 0 18px 45px rgba(91, 51, 145, 0.06);
 }
 
@@ -128,7 +128,7 @@
   border: 0;
   border-radius: 0;
   background: transparent;
-  color: #555563;
+  color: var(--site-dark-muted, #555563);
   font-size: 14px;
   font-weight: 500;
 }
@@ -140,8 +140,8 @@
   flex: 0 0 34px;
   place-items: center;
   border-radius: 50%;
-  background: #f3f3f6;
-  color: #5c5c68;
+  background: var(--site-dark-raised, #f3f3f6);
+  color: var(--site-dark-muted, #5c5c68);
   font-size: 14px;
 }
 
@@ -166,7 +166,7 @@
 
 .invite-title {
   margin: 0;
-  color: #252525;
+  color: var(--site-dark-ink, #252525);
   font-size: 29px;
   font-weight: 600;
   line-height: 1.25;
@@ -176,7 +176,7 @@
 
 .invite-subtitle {
   margin: 12px 0 24px;
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
   font-size: 14px;
   line-height: 1.5;
   text-align: center;
@@ -191,10 +191,10 @@
 .invite-tabs button {
   height: 47px;
   padding: 0 26px;
-  border: 1px solid #dedde4;
+  border: 1px solid var(--site-dark-border, #dedde4);
   border-radius: 24px;
-  background: #f3f3f5;
-  color: #555563;
+  background: var(--site-dark-raised, #f3f3f5);
+  color: var(--site-dark-muted, #555563);
   font-size: 14px;
   cursor: pointer;
 }
@@ -210,7 +210,7 @@
 .invite-tabs button.active {
   border-color: #a8e000;
   background: #a8e000;
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   box-shadow: 0 0 0 3px rgba(168, 224, 0, 0.16);
 }
 
@@ -224,7 +224,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 13px;
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
   font-size: 14px;
 }
 
@@ -240,8 +240,8 @@
   left: 16px;
   z-index: 2;
   padding: 0 5px;
-  background: #ffffff;
-  color: #686875;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-muted, #686875);
   font-size: 12px;
 }
 
@@ -253,8 +253,8 @@
   border: 1px solid #9d9da9;
   border-radius: 28px;
   outline: 0;
-  background: #ffffff;
-  color: #303038;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #303038);
   font-size: 17px;
 }
 
@@ -273,7 +273,7 @@
 
 .invite-hint {
   margin: 12px 0 24px;
-  color: #858595;
+  color: var(--site-dark-muted, #858595);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -283,7 +283,7 @@
   padding: 24px;
   box-sizing: border-box;
   border-radius: 24px;
-  background: #eee2ff;
+  background: var(--site-dark-tint, #eee2ff);
   text-align: left;
 }
 
@@ -297,14 +297,14 @@
 
 .invite-notice p {
   margin: 0 0 14px;
-  color: #303038;
+  color: var(--site-dark-ink, #303038);
   font-size: 14px;
   line-height: 1.6;
 }
 
 .invite-notice small {
   display: block;
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
   font-size: 13px;
   line-height: 1.5;
 }
@@ -322,7 +322,7 @@
   flex-shrink: 0;
   border: 1px solid rgba(125, 57, 235, 1);
   border-radius: 27px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   color: rgba(125, 57, 235, 1);
   font-size: 30px;
   cursor: pointer;
@@ -342,15 +342,15 @@
 }
 
 .invite-primary-button.sending {
-  border-color: #d8d8df;
-  background: #d8d8df;
-  color: #5f5f69;
+  border-color: var(--site-dark-border, #d8d8df);
+  background: var(--site-dark-raised, #d8d8df);
+  color: var(--site-dark-muted, #5f5f69);
   cursor: not-allowed;
 }
 
 .invite-expiry {
   margin: 14px 0 0;
-  color: #777784;
+  color: var(--site-dark-muted, #777784);
   font-size: 12px;
   text-align: center;
 }
@@ -368,7 +368,7 @@
   padding: 12px 16px;
   border: 1px solid #ff5c57;
   border-radius: 16px;
-  background: #ffe1df;
+  background: var(--site-dark-error-surface, #ffe1df);
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.1);
 }
 
@@ -385,14 +385,14 @@
 
 .invite-error-toast b {
   display: block;
-  color: #29292f;
+  color: var(--site-dark-ink, #29292f);
   font-size: 13px;
 }
 
 .invite-error-toast small {
   display: block;
   margin-top: 4px;
-  color: #66606b;
+  color: var(--site-dark-muted, #66606b);
   font-size: 12px;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -405,7 +405,7 @@
   place-items: center;
   border: 0;
   background: transparent;
-  color: #67616d;
+  color: var(--site-dark-muted, #67616d);
   cursor: pointer;
 }
 
@@ -425,20 +425,20 @@
   max-width: 100%;
   padding: 32px;
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: 0 25px 70px rgba(0, 0, 0, 0.18);
   text-align: center;
 }
 
 .invite-copied-modal h2 {
   margin: 0 0 12px;
-  color: #252525;
+  color: var(--site-dark-ink, #252525);
   font-size: 22px;
 }
 
 .invite-copied-modal p {
   margin: 0;
-  color: #62626d;
+  color: var(--site-dark-muted, #62626d);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -462,7 +462,7 @@
     padding: 0 18px;
   }
 
-.invite-brand { display: inline-flex; align-items: center; gap: 6px; color: #24232a; font-size: 18px; font-weight: 800; letter-spacing: -.55px; text-decoration: none; }
+.invite-brand { display: inline-flex; align-items: center; gap: 6px; color: var(--site-dark-ink, #24232a); font-size: 18px; font-weight: 800; letter-spacing: -.55px; text-decoration: none; }
 
 .invite-brand img { width: 30px; height: 30px; object-fit: contain; }
 

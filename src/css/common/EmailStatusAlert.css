@@ -4,10 +4,10 @@
   gap: 10px;
   margin: 10px 0 16px;
   padding: 11px 13px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--site-dark-border, #fecaca);
   border-radius: 12px;
-  background: #fff5f5;
-  color: #b42318;
+  background: var(--site-dark-surface, #fff5f5);
+  color: var(--site-dark-error, #b42318);
   font-size: 13px;
   line-height: 1.45;
   text-align: left;
@@ -16,7 +16,7 @@
 .email-status-alert-icon {
   flex: 0 0 auto;
   margin-top: 1px;
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
 }
 
 .email-status-alert-content {

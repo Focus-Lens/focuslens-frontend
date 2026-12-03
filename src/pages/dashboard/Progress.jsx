@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -51,6 +52,7 @@ function formatStudyTime(minutes) {
 }
 
 export default function Progress() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const { user } = useAuth();
 
@@ -247,7 +249,7 @@ export default function Progress() {
           <main className="progress-page">
             <header className="progress-heading">
               <div>
-                <h1>Progress</h1>
+                <h1>{t("Progress")}</h1>
                 <p>See how focus quality and study patterns change over time.</p>
               </div>
               <div className="progress-ranges">
@@ -301,7 +303,7 @@ export default function Progress() {
 
           <header className="progress-heading">
             <div>
-              <h1>Progress</h1>
+              <h1>{t("Progress")}</h1>
 
               <p>
                 See how focus quality and study patterns change
@@ -969,6 +971,7 @@ function formatRangeDate(date) {
 }
 
 function ProgressUnavailable({ pendingInvitation, onAction }) {
+  const { t } = useLandingLanguage();
   const isPending = Boolean(pendingInvitation);
   const invitedEmail = pendingInvitation?.targetEmail || pendingInvitation?.email;
 
@@ -976,7 +979,7 @@ function ProgressUnavailable({ pendingInvitation, onAction }) {
     <main className="progress-page progress-unavailable-page">
       <header className="progress-heading">
         <div>
-          <h1>Progress</h1>
+          <h1>{t("Progress")}</h1>
           <p>See how focus quality and study patterns change over time.</p>
         </div>
       </header>

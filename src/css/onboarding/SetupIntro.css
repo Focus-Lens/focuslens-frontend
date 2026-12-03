@@ -60,8 +60,8 @@
   gap: 10px;
 
   border-radius: 22px;
-  background: #dbeafe;
-  color: #2563eb;
+  background: var(--site-dark-info-surface, #dbeafe);
+  color: var(--site-dark-info, #2563eb);
 
   font-family: inherit;
   font-size: 14px;
@@ -80,7 +80,7 @@
 .setup-intro-title {
   margin: 0;
 
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   font-family: inherit;
   font-size: 32px;
   font-weight: 700;
@@ -96,7 +96,7 @@
   max-width: 520px;
   margin: 13px auto 32px;
 
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
   font-family: "Nunito";
   font-size: 15px;
   font-weight: 400;
@@ -110,7 +110,7 @@
 .setup-intro-steps {
   margin: 0 auto 32px;
 
-  color: #60616d;
+  color: var(--site-dark-muted, #60616d);
   font-family: "Nunito";
   font-size: 12px;
   font-weight: 400;

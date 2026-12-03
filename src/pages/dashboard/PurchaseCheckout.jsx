@@ -1,18 +1,22 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { ArrowRight, Check, ExternalLink, List, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import DashboardHeader from "../../components/ui/DashboardHeader";
 import { dashboardMockData } from "../../data/mockData";
-import { getPlanPrice, planCatalog, readPlanSelection } from "../../data/subscriptionPlans";
+import { getPlanPrice, planCatalog, readPlanSelection, yearlyCheckoutUnavailable, yearlyDiscountPercent } from "../../data/subscriptionPlans";
 import nextStepsImage from "../../assets/payments/checkout-next-steps.png";
 import planIcon from "../../assets/payments/subscription-plan-icon.png";
 import "../../css/dashboard/PurchaseCheckout.css";
 
 export default function PurchaseCheckout({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const selection = readPlanSelection();
   const plan = planCatalog.find((item) => item.id === selection?.planId && item.id !== "free") || planCatalog[1];
   const billingCycle = selection?.billingCycle || "monthly";
+  const yearly = billingCycle === "yearly";
+  const checkoutUnavailable = yearly && !previewOnly;
   const price = getPlanPrice(plan, billingCycle);
   const previewData = previewOnly
     ? {
@@ -56,13 +60,14 @@ export default function PurchaseCheckout({ previewOnly = false }) {
                 <span>{plan.audience}</span>
               </div>
               <div className="purchase-plan-price">
-              <strong>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</strong>
-                <span>per {billingCycle === "yearly" ? "year" : "month"}</span>
+                <strong>{price.toLocaleString("en-US")} EGP</strong>
+                <span>per month</span>
               </div>
             </div>
 
             <dl className="purchase-details">
-              <div><dt><Check size={14} /> Billing cycle</dt><dd>{billingCycle === "yearly" ? "Yearly · Save 20%" : "Monthly"}</dd></div>
+              <div><dt><Check size={14} /> Billing cycle</dt><dd>{t("Monthly")}</dd></div>
+              {yearly && <div><dt><Check size={14} /> 12-month commitment</dt><dd>{yearlyDiscountPercent}% off · {(price * 12).toLocaleString("en-US")} EGP total</dd></div>}
               {plan.features.map((feature) => (
                 <div className="purchase-feature" key={feature}>
                   <dt><Check size={14} /> {feature}</dt>
@@ -71,8 +76,8 @@ export default function PurchaseCheckout({ previewOnly = false }) {
             </dl>
 
             <div className="purchase-total">
-              <strong>Total</strong>
-              <span><b>{price.toLocaleString("en-US", { minimumFractionDigits: billingCycle === "yearly" ? 2 : 0, maximumFractionDigits: 2 })} EGP</b> / {billingCycle === "yearly" ? "year" : "month"}</span>
+              <strong>Monthly total</strong>
+              <span><b>{price.toLocaleString("en-US")} EGP</b> / month</span>
             </div>
           </section>
 
@@ -87,9 +92,10 @@ export default function PurchaseCheckout({ previewOnly = false }) {
           </aside>
         </div>
 
+        {checkoutUnavailable && <p className="purchase-checkout-notice" role="status">{yearlyCheckoutUnavailable}</p>}
         <footer className="purchase-actions">
-          <Link className="purchase-back" to={plansPath}>Back</Link>
-          <button className="purchase-continue" type="button" onClick={() => navigate(paymentPath)}>Continue to payment <ArrowRight size={17} /></button>
+          <Link className="purchase-back" to={plansPath}>{t("Back")}</Link>
+          <button className="purchase-continue" type="button" disabled={checkoutUnavailable} onClick={() => navigate(paymentPath)}>Continue to payment <ArrowRight size={17} /></button>
         </footer>
       </main>
     </div>

@@ -46,7 +46,7 @@ export default function PaymentNeedsAttention({ previewOnly = false }) {
           <p className="payment-attention-description">We couldn’t confirm your latest renewal payment. Review your payment method to restore billing.</p>
 
           <dl className="payment-attention-facts">
-            <div><dt>Plan</dt><dd>{displayPlan.name} · {price.toLocaleString("en-US")} EGP / {billingCycle === "yearly" ? "year" : "month"}</dd></div>
+            <div><dt>Plan</dt><dd>{displayPlan.name} · {price.toLocaleString("en-US")} EGP / month</dd></div>
             <div><dt>Payment method</dt><dd>{paymentBrand} ending in {lastFour}</dd></div>
           </dl>
 

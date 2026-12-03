@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthLayout } from "../../components/ui/CommonUI";
@@ -16,6 +17,7 @@ function maskEmail(email) {
 }
 
 export default function VerifyEmail() {
+  const { t } = useLandingLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
@@ -210,7 +212,7 @@ export default function VerifyEmail() {
               className="resend-email-button"
               onClick={resendCode}
             >
-              Resend code
+              {t("Resend code")}
             </button>
           </div>
           <button

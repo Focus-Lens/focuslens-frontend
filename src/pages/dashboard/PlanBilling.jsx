@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, CreditCard, RotateCcw, ShieldCheck, Users } from "lucide-react";
@@ -46,6 +47,7 @@ function routeLabel(page) {
 }
 
 export default function PlanBilling() {
+  const { t } = useLandingLanguage();
   const { page = "overview" } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -188,7 +190,7 @@ export default function PlanBilling() {
       <ParentLayout>
         <main className="plan-billing-page">
           <header className="plan-billing-heading">
-            <div><p>Account</p><h1>{title}</h1></div>
+            <div><p>{t("Account")}</p><h1>{title}</h1></div>
             <button type="button" className="plan-billing-refresh" onClick={() => loadBilling()} disabled={loading || busy}><RotateCcw size={15} /> Refresh</button>
           </header>
           {billing?.isSandbox && <p className="plan-billing-sandbox"><ShieldCheck size={15} /> Sandbox billing preview</p>}
@@ -208,7 +210,7 @@ export default function PlanBilling() {
                 <label className="plan-billing-address">Billing address (optional)<input autoComplete="street-address" value={contact.address} onChange={(event) => setContact({ ...contact, address: event.target.value })} /></label>
               </div>
               <p className="plan-billing-muted">These details apply to future checkouts. Existing payments keep their original details.</p>
-              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing">Cancel</Link><button className="plan-billing-button primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save contact"}</button></div>
+              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing">{t("Cancel")}</Link><button className="plan-billing-button primary" type="submit" disabled={busy}>{busy ? "Saving…" : "Save contact"}</button></div>
             </form>
           ) : page === "cancel" ? (
             <section className="plan-billing-card plan-billing-review">
@@ -216,14 +218,14 @@ export default function PlanBilling() {
               <p>Your {plan.name} plan stays active through <strong>{formatDate(paidThrough, "the paid-through date")}</strong>. You can use its benefits until then. Renewal is manual; no future card debit is scheduled.</p>
               {plan.id === "family" && <p>At the effective date, keep one connected child. Other connections will be billing-paused, and their relationships and study history are retained.</p>}
               {billing.isSandbox && <p>This changes the sandbox billing preview only.</p>}
-              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing">Keep current plan</Link><button className="plan-billing-button primary" type="button" onClick={startCancellationReview} disabled={busy || !lastPayment?.checkoutId}>Continue</button></div>
+              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing">Keep current plan</Link><button className="plan-billing-button primary" type="button" onClick={startCancellationReview} disabled={busy || !lastPayment?.checkoutId}>{t("Continue")}</button></div>
             </section>
           ) : page === "choose-child" ? (
             <section className="plan-billing-card plan-billing-review">
               <p className="plan-billing-eyebrow">Keep one connection</p><h2>Choose which child stays connected</h2>
               {connectedChildren.length ? <div className="plan-billing-child-options">{connectedChildren.map((child) => <label key={child.studentId} className={`plan-billing-child-option${String(selectedChildId) === String(child.studentId) ? " selected" : ""}`}><input type="radio" name="keep-child" value={child.studentId} checked={String(selectedChildId) === String(child.studentId)} onChange={() => setSelectedChildId(String(child.studentId))} /><span><strong>{child.name || "Child"}</strong>{child.completedSessions != null && <small>{child.completedSessions} completed sessions</small>}</span></label>)}</div> : <p>No connected children are available. You can continue without selecting one.</p>}
               <p className="plan-billing-muted">Paused connections remain paused. Existing relationships and study history are retained.</p>
-              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing/cancel">Back</Link><button className="plan-billing-button primary" type="button" disabled={busy || (connectedChildren.length > 0 && !selectedChildId)} onClick={() => submitCancellation(selectedChildId || null)}>{busy ? "Saving…" : "Schedule move to Free"}</button></div>
+              <div className="plan-billing-actions"><Link className="plan-billing-button secondary" to="/billing/cancel">{t("Back")}</Link><button className="plan-billing-button primary" type="button" disabled={busy || (connectedChildren.length > 0 && !selectedChildId)} onClick={() => submitCancellation(selectedChildId || null)}>{busy ? "Saving…" : "Schedule move to Free"}</button></div>
             </section>
           ) : page === "scheduled" ? (
             <section className="plan-billing-card plan-billing-review">

@@ -1,83 +1,109 @@
-import { useEffect, useRef, useState } from "react";
-import phoneFrame from "../../assets/landing/landing-phone-frame-cropped.png";
+import { useLandingLanguage } from "./landingLanguage";
+import LandingScreenStory from "./LandingScreenStory";
+import { studyAssistantSteps, studyWithAssistant } from "./studyAssistantSteps";
 import readyScreen from "../../assets/landing/figma-screens/student-app-ready.png";
-import studyScreen from "../../assets/landing/figma-screens/student-app-study.png";
-import checkScreen from "../../assets/landing/figma-screens/student-app-check.png";
 import reflectScreen from "../../assets/landing/figma-screens/student-app-reflect.png";
+import questionScreen from "../../assets/landing/figma-screens/student-check-question.webp";
+import selectedScreen from "../../assets/landing/figma-screens/student-check-selected.webp";
+import incorrectScreen from "../../assets/landing/figma-screens/student-check-incorrect.webp";
+import retryScreen from "../../assets/landing/figma-screens/student-check-retry.webp";
+import correctScreen from "../../assets/landing/figma-screens/student-check-correct.webp";
+import celebrationScreen from "../../assets/landing/figma-screens/student-check-celebration.webp";
+import incorrectMotion from "../../assets/landing/figma-screens/student-feedback-incorrect-motion.webp";
+import celebrationMotion from "../../assets/landing/figma-screens/student-feedback-celebration-motion.webp";
+import adaptiveScreen from "../../assets/landing/figma-screens/study-adaptive-explanation.webp";
+
+// The crops use coordinates from the original, full-size exports.
+const challengeSize = { width: 1560, height: 3376 };
 
 const steps = [
-  { eyebrow: "GET READY", title: "Choose your session.", description: "Subject, study mode and time come together before you start." },
-  { eyebrow: "STUDY", title: "Study your way.", description: "Read the material in a clear view, with session controls close at hand." },
-  { eyebrow: "CHECK", title: "Check your understanding.", description: "Short learning checks bring attention back to the material you are studying." },
-  { eyebrow: "REFLECT", title: "See what you achieved.", description: "Review the session summary, its highlights and the details of your study." },
+  {
+    eyebrow: "GET READY",
+    title: "Choose your session.",
+    description: "Subject, study mode and time come together before you start.",
+    screen: readyScreen,
+    alt: "Ready to focus screen",
+    detail: { width: 696, height: 1506, left: 29, top: 265, right: 667, bottom: 718 },
+  },
+  {
+    eyebrow: "STUDY",
+    title: "Study your way.",
+    description: "Read the material in a clear view, with session controls close at hand.",
+    ...studyWithAssistant,
+  },
+  ...studyAssistantSteps,
+  {
+    eyebrow: "CHECK",
+    title: "Check your understanding.",
+    description: "Short learning checks bring attention back to the material you are studying.",
+    screen: questionScreen,
+    alt: "Cell Division micro-challenge asking what happens before a cell divides, with three answer choices.",
+    detail: { ...challengeSize, left: 110, top: 1410, right: 1450, bottom: 2756 },
+  },
+  {
+    title: "Choose an answer.",
+    description: "Pick an option and check your answer when you’re ready.",
+    screen: selectedScreen,
+    alt: "Chromosomes separate is selected and the Check answer button is active.",
+    detail: { ...challengeSize, left: 110, top: 1940, right: 1450, bottom: 3190 },
+  },
+  {
+    title: "Get instant feedback.",
+    description: "The FocusLens mascot lets you know how you did.",
+    screen: incorrectScreen,
+    alt: "The FocusLens mascot gives feedback on an incorrect answer.",
+    detail: { ...challengeSize, left: 110, top: 1590, right: 1450, bottom: 2970 },
+    mascot: { src: incorrectMotion, left: 277, top: 2030, width: 1006, height: 908, background: "#ffe8e7" },
+  },
+  {
+    title: "Give it another try.",
+    description: "See the correct answer before trying the question again.",
+    screen: retryScreen,
+    alt: "The retry screen highlights the incorrect choice and shows the correct answer.",
+    detail: { ...challengeSize, left: 110, top: 2566, right: 1450, bottom: 3190 },
+  },
+  {
+    title: "See why it’s right.",
+    description: "A short explanation reinforces the answer.",
+    screen: correctScreen,
+    alt: "The correct-answer panel explains that chromosomes separate before the cell divides.",
+    detail: { ...challengeSize, left: 110, top: 2350, right: 1450, bottom: 3190 },
+  },
+  {
+    title: "Celebrate getting it right.",
+    description: "The mascot celebrates with you before you get back to studying.",
+    screen: celebrationScreen,
+    alt: "The FocusLens mascot celebrates a correct answer with a Great work message.",
+    detail: { ...challengeSize, left: 110, top: 1550, right: 1450, bottom: 2970 },
+    mascot: { src: celebrationMotion, left: 278, top: 1914, width: 1004, height: 1012, background: "#e6fdee" },
+  },
+  {
+    title: "See it another way.",
+    description: "An adaptive explanation uses a familiar example to help the idea click after a learning check.",
+    screen: adaptiveScreen,
+    alt: "Adaptive explanation comparing how a cell copies its instructions to copying a book.",
+    detail: { width: 390, height: 844, left: 26, top: 448, right: 364, bottom: 803, scale: 1.2 },
+  },
+  {
+    eyebrow: "REFLECT",
+    title: "See what you achieved.",
+    description: "Review the session summary, its highlights and the details of your study.",
+    screen: reflectScreen,
+    alt: "Session details screen",
+    detail: { width: 696, height: 1506, left: 25, top: 540, right: 671, bottom: 1075 },
+  },
 ];
-const screens = [readyScreen, studyScreen, checkScreen, reflectScreen];
-const screenAlts = ["Ready to focus screen", "Study session screen", "Learning check screen", "Session details screen"];
 
 export default function StudentJourneySection() {
-  const sectionRef = useRef(null);
-  const copyRefs = useRef([]);
-  const [progress, setProgress] = useState(0);
-  const activeStep = progress < 0.273 ? 0 : progress < 0.547 ? 1 : progress < 0.82 ? 2 : 3;
-  const trackTransform = `translateY(${Math.min(progress / 0.82, 1) * -80.315}%)`;
-
-
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return undefined;
-    let frame = 0;
-    const updateProgress = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const rect = section.getBoundingClientRect();
-        const scrollable = Math.max(1, section.offsetHeight - window.innerHeight);
-        setProgress(Math.min(1, Math.max(0, -rect.top / scrollable)));
-      });
-    };
-    updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateProgress);
-      window.removeEventListener("resize", updateProgress);
-    };
-  }, []);
-
-  return <section className="landing-story student-journey" id="student-app" aria-labelledby="student-journey-title">
-    <div className="landing-story-intro student-journey-intro">
-      <p className="landing-story-eyebrow">INSIDE THE STUDENT APP</p>
-      <h2 id="student-journey-title">Follow a study journey.</h2>
-      <p className="student-journey-subtitle">From choosing what to study to understanding what happened.</p>
-    </div>
-    <div className="landing-story-scroll student-journey-scroll" ref={sectionRef}>
-      <div className="landing-story-sticky" style={{ "--story-progress": progress }}>
-        <div className="landing-story-copy-window" aria-live="polite">
-          <div className="landing-story-copy-track student-journey-copy-track" style={{ transform: trackTransform }}>
-            {steps.map((step, index) => <div className="student-copy-group" style={{ display: "contents" }} key={step.eyebrow}>
-              <div className={`landing-story-copy landing-story-copy--${index}`} aria-hidden={index !== activeStep}>
-                <p className="landing-story-eyebrow">{step.eyebrow}</p>
-                <h3>{step.title}</h3>
-                <p className="landing-story-description">{step.description}</p>
-                <span className="landing-story-scroll-hint">Scroll to continue ↓</span>
-              </div>
-              {index < steps.length - 1 && <div className="student-copy-gap" aria-hidden="true" />}
-            </div>)}
-          </div>
-        </div>
-        <div className="landing-story-phone" aria-label="FocusLens student app preview">
-          <div className="landing-story-screen-window student-journey-screen-window">
-            <div className="landing-story-screen-track student-journey-screen-track" style={{ transform: trackTransform }}>
-              {screens.map((screen, index) => <div className="student-screen-group" style={{ display: "contents" }} key={screen}>
-                <img className="story-phone-screen" src={screen} alt={screenAlts[index]} />
-                {index < screens.length - 1 && <div className="student-screen-gap" aria-hidden="true" />}
-              </div>)}
-            </div>
-          </div>
-          <img className="landing-story-phone-frame" src={phoneFrame} alt="" />
-        </div>
+  const { t } = useLandingLanguage();
+  return (
+    <section className="landing-story student-journey" id="student-app" aria-labelledby="student-journey-title">
+      <div className="landing-story-intro student-journey-intro landing-scroll-heading" data-sc-in="">
+        <p className="landing-story-eyebrow">{t("INSIDE THE STUDENT APP")}</p>
+        <h2 id="student-journey-title">{t("Follow a study journey.")}</h2>
+        <p className="student-journey-subtitle">{t("From choosing what to study to understanding what happened.")}</p>
       </div>
-    </div>
-  </section>;
+      <LandingScreenStory steps={steps} />
+    </section>
+  );
 }

@@ -19,8 +19,8 @@
   padding: 52px 46px 54px;
   box-sizing: border-box;
 
-  background: #ffffff;
-  border: 1px solid #e0e4ef;
+  background: var(--site-dark-surface, #ffffff);
+  border: 1px solid var(--site-dark-border, #e0e4ef);
   border-radius: 36px;
 
   text-align: center;
@@ -41,14 +41,14 @@
   margin: 0 auto 20px;
 
   border-radius: 50%;
-  background: #f3ffd7;
-  color: #5d7600;
+  background: var(--site-dark-success-surface, #f3ffd7);
+  color: var(--site-dark-success, #5d7600);
 }
 
 .verify-email-card h1 {
   margin: 0 0 12px;
 
-  color: #242424;
+  color: var(--site-dark-ink, #242424);
   font-size: 26px;
   font-weight: 700;
   line-height: 1.2;
@@ -58,13 +58,13 @@
 .verification-text {
   margin: 0 auto 30px;
 
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
   font-size: 14px;
   line-height: 1.5;
 }
 
 .verification-text b {
-  color: #646470;
+  color: var(--site-dark-muted, #646470);
   font-weight: 600;
 }
 
@@ -88,8 +88,8 @@
   width: fit-content;
   margin: 0 0 -7px 14px;
   padding: 0 5px;
-  background: #ffffff;
-  color: #5f6070;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-muted, #5f6070);
   font-size: 13px;
   font-weight: 400;
   line-height: 1;
@@ -104,8 +104,8 @@
   border: 1px solid #8c8c98;
   border-radius: 28px;
   outline: none;
-  background: #ffffff;
-  color: #242424;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #242424);
 
   font-family: inherit;
   font-size: 15px;
@@ -180,7 +180,7 @@
   border: 0;
   background: transparent;
 
-  color: #7030df;
+  color: var(--site-dark-accent, #7030df);
   font-family: "Nunito", sans-serif;
   font-size: 12px;
   text-decoration: underline;
@@ -191,7 +191,7 @@
 .privacy-message {
   margin: 28px 0 0;
 
-  color: #777783;
+  color: var(--site-dark-muted, #777783);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -207,9 +207,9 @@
   padding: 8px 12px;
 
   border-radius: 999px;
-  background: #dbeafe;
+  background: var(--site-dark-info-surface, #dbeafe);
 
-  color: #1557e8;
+  color: var(--site-dark-info, #1557e8);
   font-size: 11px;
 }
 
@@ -227,14 +227,14 @@
 
   border: 1px solid #15803d;
   border-radius: 14px;
-  background: #dcfce7;
+  background: var(--site-dark-success-surface, #dcfce7);
 
   box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
 }
 
 .email-error-toast {
-  border-color: #fecaca;
-  background: #fee2e2;
+  border-color: var(--site-dark-border, #fecaca);
+  background: var(--site-dark-error-surface, #fee2e2);
 }
 
 .email-error-toast .toast-icon {
@@ -261,14 +261,14 @@
 }
 
 .toast-title {
-  color: #202020;
+  color: var(--site-dark-ink, #202020);
   font-size: 12px;
   font-weight: 700;
 }
 
 .toast-description {
   margin-top: 2px;
-  color: #64646c;
+  color: var(--site-dark-muted, #64646c);
   font-size: 10px;
 }
 
@@ -278,7 +278,7 @@
 
   border: 0;
   background: transparent;
-  color: #666666;
+  color: var(--site-dark-muted, #666666);
 
   cursor: pointer;
 }

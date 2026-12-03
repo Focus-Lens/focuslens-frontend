@@ -1,3 +1,4 @@
+import { useLandingLanguage } from "../landing/landingLanguage";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Check, X } from "lucide-react";
@@ -9,6 +10,7 @@ import { dashboardMockData } from "../../data/mockData";
 import "../../css/dashboard/EditBillingInformation.css";
 
 export default function EditBillingInformation({ previewOnly = false }) {
+  const { t } = useLandingLanguage();
   const { user } = useAuth();
   const [params] = useSearchParams();
   const navigate = useNavigate();
@@ -86,7 +88,7 @@ export default function EditBillingInformation({ previewOnly = false }) {
           <span>Existing receipts keep their original billing details. Payment card details are managed securely with the payment provider.</span>
         </aside>
         <div className="billing-edit-actions">
-          <Link className="billing-edit-cancel" to={returnPath}>Cancel</Link>
+          <Link className="billing-edit-cancel" to={returnPath}>{t("Cancel")}</Link>
           <button className="billing-edit-save" type="submit">Save billing information</button>
         </div>
       </form>
@@ -94,7 +96,7 @@ export default function EditBillingInformation({ previewOnly = false }) {
       {showSuccess && (
         <div className="billing-edit-modal-backdrop" role="presentation">
           <section className="billing-edit-success-modal" role="dialog" aria-modal="true" aria-labelledby="billing-edit-success-title">
-            <button className="billing-edit-modal-close" type="button" aria-label="Close" onClick={() => navigate(returnPath, { replace: true })}><X size={18} /></button>
+            <button className="billing-edit-modal-close" type="button" aria-label={t("Close")} onClick={() => navigate(returnPath, { replace: true })}><X size={18} /></button>
             <span className="billing-edit-success-icon"><Check size={20} /></span>
             <h2 id="billing-edit-success-title">Billing information saved</h2>
             <p>Your billing contact details have been updated.</p>

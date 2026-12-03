@@ -2,8 +2,8 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  color: #24212a;
-  background: #ffffff;
+  color: var(--site-dark-ink, #24212a);
+  background: var(--site-dark-surface, #ffffff);
   font-family: "Nunito", sans-serif;
 }
 
@@ -13,8 +13,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 5%;
-  border-bottom: 1px solid #e9e7ee;
-  background: #faf9fd;
+  border-bottom: 1px solid var(--site-dark-border, #e9e7ee);
+  background: var(--site-dark-surface, #faf9fd);
 }
 
 .invitation-landing-brand {
@@ -100,15 +100,15 @@
       rgba(215, 255, 119, 0.2),
       transparent 28%
     ),
-    #ffffff;
+    var(--site-dark-surface, #ffffff);
 }
 
 .invitation-landing-card {
   width: min(100%, 500px);
   padding: 44px 42px 34px;
-  border: 1px solid #e9e5ef;
+  border: 1px solid var(--site-dark-border, #e9e5ef);
   border-radius: 28px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: 0 22px 46px rgba(107, 61, 173, 0.14);
   text-align: center;
 }
@@ -120,7 +120,7 @@
   place-items: center;
   margin: 0 auto 23px;
   border-radius: 50% ;
-  color: #1e3520;
+  color: var(--site-dark-ink, #1e3520);
   background: rgba(201, 255, 44, 1);
   font-size: 24px ;
   font-weight:  bold;
@@ -129,7 +129,7 @@
 
 .invitation-landing-card h1 {
   margin: 0;
-  color: #22202a;
+  color: var(--site-dark-ink, #22202a);
   font-size: clamp(20px, 2vw, 25px);
   font-weight: 700;
   letter-spacing: -0.3px;
@@ -268,23 +268,23 @@
     padding: 8px;
     flex-direction: column;
     gap: 4px;
-    border: 1px solid #e9e5ef;
+    border: 1px solid var(--site-dark-border, #e9e5ef);
     border-radius: 14px;
-    background: #ffffff;
+    background: var(--site-dark-surface, #ffffff);
     box-shadow: 0 12px 28px rgba(107, 61, 173, 0.18);
   }
 
   .invitation-landing-mobile-menu a {
     padding: 11px 12px;
     border-radius: 10px;
-    color: #6c2fd0;
+    color: var(--site-dark-accent, #6c2fd0);
     font-family: "Nunito";
     font-size: 13px;
     font-weight: 700;
   }
 
   .invitation-landing-mobile-menu a:hover {
-    background: #f4edff;
+    background: var(--site-dark-tint, #f4edff);
   }
 
   .invitation-landing-main {

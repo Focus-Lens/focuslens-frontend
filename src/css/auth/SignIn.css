@@ -11,8 +11,8 @@
   min-height: 596px;
   padding: 50px 48px 40px;
   box-sizing: border-box;
-  background: #ffffff;
-  border: 1px solid #e1e4ed;
+  background: var(--site-dark-surface, #ffffff);
+  border: 1px solid var(--site-dark-border, #e1e4ed);
   border-radius: 42px;
   box-shadow:
     0 25px 55px rgba(91, 42, 170, 0.08),
@@ -26,7 +26,7 @@
 
 .page-card h1 {
   margin: 0;
-  color: #242428;
+  color: var(--site-dark-ink, #242428);
   font-size: 32px;
   line-height: 1.25;
   font-weight: 700;
@@ -39,7 +39,7 @@
 
 .page-card > p {
   margin: 14px 0 25px;
-  color: #626270;
+  color: var(--site-dark-muted, #626270);
   font-size: 16px;
   line-height: 1.5;
   font-weight: 400;
@@ -58,7 +58,7 @@
   box-sizing: border-box;
   border: 1px solid #2563eb;
   border-radius: 28px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
 }
 
 /* =========================================
@@ -70,8 +70,8 @@
   margin-left: 0;
   padding: 0 5px;
   border: 0;
-  background: #ffffff;
-  color: #606170;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-muted, #606170);
   font-family: "Nunito", sans-serif;
   font-size: 12px;
   line-height: 16px;
@@ -92,7 +92,7 @@
   border: none;
   outline: none;
   background: transparent;
-  color: #29292e;
+  color: var(--site-dark-ink, #29292e);
   font-family: "Nunito", sans-serif;
   font-size: 15px;
   font-weight: 400;
@@ -115,7 +115,7 @@
 }
 
 .field:focus-within legend {
-  color: #606170;
+  color: var(--site-dark-muted, #606170);
 }
 
 /* =========================================
@@ -138,7 +138,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  color: #606170;
+  color: var(--site-dark-muted, #606170);
   font-family: "Nunito", sans-serif;
   font-size: 14px;
   cursor: pointer;
@@ -148,7 +148,7 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  border: 1px solid #d8d9df;
+  border: 1px solid var(--site-dark-border, #d8d9df);
   border-radius: 5px;
   accent-color: #7c35e9;
   cursor: pointer;
@@ -159,7 +159,7 @@
 ========================================= */
 
 .form-row a {
-  color: #7130df;
+  color: var(--site-dark-accent, #7130df);
   font-family: "Nunito", sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -168,7 +168,7 @@
 }
 
 .form-row a:hover {
-  color: #5e20c9;
+  color: var(--site-dark-accent, #5e20c9);
 }
 
 /* =========================================
@@ -219,10 +219,10 @@
 }
 
 #root .actions .button:disabled {
-  border: 1px solid #ececf0;
-  background: linear-gradient(180deg, #f1f1f4 0%, #e8e8ed 100%);
+  border: 1px solid var(--site-dark-border, #ececf0);
+  background: linear-gradient(180deg, var(--site-dark-raised, #f1f1f4) 0%, var(--site-dark-raised, #e8e8ed) 100%);
   box-shadow: 0 3px 10px rgb(50 45 65 / 7%);
-  color: #62616b;
+  color: var(--site-dark-muted, #62616b);
   opacity: 1;
   cursor: not-allowed;
 }
@@ -239,10 +239,10 @@
   justify-content: center;
   gap: 12px;
   box-sizing: border-box;
-  border: 1px solid #dedee5;
+  border: 1px solid var(--site-dark-border, #dedee5);
   border-radius: 999px;
-  background: #ffffff;
-  color: #202026;
+  background: var(--site-dark-surface, #ffffff);
+  color: var(--site-dark-ink, #202026);
   font-family: "Nunito", sans-serif;
   font-size: 16px;
   font-weight: 500;
@@ -253,14 +253,14 @@
 }
 
 .google-button:hover {
-  background: #fafafa;
-  border-color: #cfcfd8;
+  background: var(--site-dark-surface, #fafafa);
+  border-color: var(--site-dark-border, #cfcfd8);
 }
 
 .google-button span {
   font-size: 21px;
   font-weight: 700;
-  color: #4285f4;
+  color: var(--site-dark-info, #4285f4);
 }
 
 .google-button .google-icon {
@@ -275,14 +275,14 @@
 
 .password-error {
   margin: -18px 0 8px;
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
   font-size: 13px;
   text-align: left;
 }
 
 .signin-email-error {
   margin: -21px 0 10px !important;
-  color: #dc2626;
+  color: var(--site-dark-error, #dc2626);
   font-size: 13px;
   line-height: 1.4;
   text-align: left;
@@ -304,7 +304,7 @@
 
 .already-account {
   margin: 26px 0 0 !important;
-  color: #7130df !important;
+  color: var(--site-dark-accent, #7130df) !important;
   font-family: "Nunito", sans-serif;
   font-size: 14px !important;
   line-height: 1.5;
@@ -313,14 +313,14 @@
 
 .already-account a {
   margin-left: 6px;
-  color: #7130df;
+  color: var(--site-dark-accent, #7130df);
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .already-account a:hover {
-  color: #5e20c9;
+  color: var(--site-dark-accent, #5e20c9);
 }
 
 .auth-main:has(.signin-actions) .invitation-expiry {
@@ -472,7 +472,7 @@
 .signin-remembered-note {
   margin: 4px 0 14px;
 
-  color: #686875;
+  color: var(--site-dark-muted, #686875);
   font-size: 13px;
 }
 
@@ -482,7 +482,7 @@
   cursor: pointer;
 
   background: none;
-  color: #7130dc;
+  color: var(--site-dark-accent, #7130dc);
   font: inherit;
   font-weight: 600;
   text-decoration: underline;
@@ -509,9 +509,9 @@
   width: min(100%, 480px);
   padding: 36px 32px 30px;
   box-sizing: border-box;
-  border: 1px solid #ece7f5;
+  border: 1px solid var(--site-dark-border, #ece7f5);
   border-radius: 24px;
-  background: #ffffff;
+  background: var(--site-dark-surface, #ffffff);
   box-shadow: 0 18px 50px rgba(41, 24, 73, 0.2);
   text-align: center;
 }
@@ -526,8 +526,8 @@
   height: 34px;
   border: 0;
   border-radius: 50%;
-  background: #f6f1ff;
-  color: #6f35d5;
+  background: var(--site-dark-surface, #f6f1ff);
+  color: var(--site-dark-accent, #6f35d5);
   cursor: pointer;
 }
 
@@ -538,19 +538,19 @@
   height: 54px;
   margin: 0 auto 16px;
   border-radius: 50%;
-  background: #f1e8ff;
-  color: #7839e9;
+  background: var(--site-dark-tint, #f1e8ff);
+  color: var(--site-dark-accent, #7839e9);
 }
 
 .unverified-modal h2 {
   margin: 0 0 10px;
-  color: #22212a;
+  color: var(--site-dark-ink, #22212a);
   font-size: 23px;
 }
 
 .unverified-modal > p {
   margin: 0 0 22px;
-  color: #686875;
+  color: var(--site-dark-muted, #686875);
   font-size: 15px;
   line-height: 1.55;
   overflow-wrap: anywhere;
@@ -558,7 +558,7 @@
 
 .unverified-modal > .unverified-modal-error {
   margin-top: -10px;
-  color: #c62828;
+  color: var(--site-dark-error, #c62828);
   font-size: 13px;
 }
 
@@ -584,8 +584,8 @@
 }
 
 .unverified-cancel-button {
-  background: linear-gradient(180deg, #ffffff 0%, #f6f0ff 100%);
-  color: #7130df;
+  background: linear-gradient(180deg, var(--site-dark-surface, #ffffff) 0%, var(--site-dark-surface, #f6f0ff) 100%);
+  color: var(--site-dark-accent, #7130df);
   box-shadow: 0 4px 12px rgba(98, 55, 157, 0.12);
 }
 
