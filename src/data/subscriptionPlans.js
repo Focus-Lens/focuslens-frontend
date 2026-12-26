@@ -21,7 +21,7 @@ export const planCatalog = [
     id: "plus",
     name: "Premium",
     audience: "For one student",
-    monthlyPrice: 159,
+    monthlyPrice: 149,
     recommended: true,
     features: [
       "Everything in Free",
@@ -37,7 +37,7 @@ export const planCatalog = [
     id: "family",
     name: "Family",
     audience: "Up to 3 students",
-    monthlyPrice: 349,
+    monthlyPrice: 249,
     features: [
       "Premium access for each student",
       "Individual student profiles",
