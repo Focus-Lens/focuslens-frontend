@@ -29,3 +29,7 @@
 @media (max-width:900px) { .why-how-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .why-how-card:last-child { grid-column:1/-1; width:calc(50% - 7px); justify-self:center; } .why-how-track { width:calc(100% - 100px); } }
 @media (max-width:600px) { .why-how {padding:44px 14px 54px}.why-how-grid {grid-template-columns:minmax(0,1fr);max-width:440px}.why-how-card:last-child {grid-column:auto;width:auto}.why-how-track {width:calc(100% - 80px);margin-bottom:14px}.why-how-track span {width:48px;height:48px}.why-how-art {height:clamp(180px,58vw,230px)}.why-session-ui {width:76%}.why-support-ui {left:12%;width:68%}.why-report-ui {width:76%} }
 
+@media (max-width:700px) {
+  .why-how-grid { grid-template-columns:minmax(0,1fr); }
+  .why-how-grid .why-how-card:last-child { grid-column:1; width:100%; justify-self:stretch; }
+}
