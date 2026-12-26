@@ -143,7 +143,7 @@ const egyptianArabic = {
   "Core study tools for one student": "أدوات المذاكرة الأساسية لطالب واحد",
   "For one student": "لطالب واحد",
   "Up to 3 students": "لحد 3 طلاب",
-  "Session Lock and app allowlisting": "قفل الجلسة واختيار التطبيقات المسموح بيها",
+  "Session Lock": "قفل الجلسة",
   "Study behavior insights": "نظرة على عادات المذاكرة",
   "AI content understanding": "فهم المحتوى بالذكاء الاصطناعي",
   "Comprehension checks": "أسئلة للتأكد من الفهم",

@@ -8,7 +8,7 @@ export const planCatalog = [
     audience: "Core study tools for one student",
     monthlyPrice: 0,
     features: [
-      "Session Lock and app allowlisting",
+      "Session Lock",
       "Study behavior insights",
       "AI content understanding",
       "Comprehension checks",
