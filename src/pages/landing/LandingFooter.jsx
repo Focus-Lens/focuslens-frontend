@@ -6,7 +6,7 @@ import brandMascot from "../../assets/logo.png";
 
 const columns = [
   { title: "Explore", links: [["How it works", "#how-it-works"], ["For parents", "#parent-conversation"], ["Pricing", "#pricing"]] },
-  { title: "Support", links: [["FAQs", "/faqs"], ["Compatibility", "/compatibility"], ["Help", "/get-started-connected#guide-steps"]] },
+  { title: "Support", links: [["FAQs", "/faqs"], ["Compatibility", "/compatibility"], ["Help", "/get-started-connected#guide-steps"], ["Why choose FocusLens", "/why-choose-focuslens"]] },
   { title: "Legal & account", links: [["Privacy policy", "/privacy-policy"], ["Terms of use", "/terms-of-use"], ["Parent sign in", "/sign-in"]] },
 ];
 

@@ -52,6 +52,7 @@ import SessionInsight from "../pages/dashboard/SessionInsight";
 import Notifications from "../pages/dashboard/Notifications";
 import LegalDocument from "../pages/legal/LegalDocument";
 import LandingPage from "../pages/landing/LandingPage";
+import WhyChooseFocusLensPage from "../pages/landing/WhyChooseFocusLensPage";
 import LandingFaqPage from "../pages/landing/LandingFaqPage";
 import LandingCompatibilityPage from "../pages/landing/LandingCompatibilityPage";
 import GettingStartedGuidePage from "../pages/landing/GettingStartedGuidePage";
@@ -101,7 +102,7 @@ function ScrollToTopOnRouteChange() {
   return null;
 }
 
-const inlinePreferencePaths = new Set(["/", "/privacy-policy", "/terms-of-use"]);
+const inlinePreferencePaths = new Set(["/", "/privacy-policy", "/terms-of-use", "/why-choose-focuslens"]);
 
 function SitePreferencesDock() {
   const { pathname } = useLocation();
@@ -116,6 +117,7 @@ export default function AppRouter() {
       <ScrollToTopOnRouteChange />
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/why-choose-focuslens" element={<WhyChooseFocusLensPage />} />
         <Route path="/faqs" element={<LandingFaqPage />} />
         <Route path="/compatibility" element={<LandingCompatibilityPage />} />
         <Route path="/get-started-connected" element={<GettingStartedGuidePage />} />

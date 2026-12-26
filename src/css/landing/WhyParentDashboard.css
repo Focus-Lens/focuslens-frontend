@@ -1,0 +1,86 @@
+.why-parent-dashboard { width:min(calc(100% - 32px),1280px); margin:0 auto; padding:36px clamp(20px,5vw,72px) 18px; border-radius:28px; background:#f5f4f8; text-align:center; overflow:hidden; }
+.why-parent-eyebrow { margin:0 0 10px; color:#7736e7; font-size:12px; font-weight:800; letter-spacing:.06em; }
+.why-parent-dashboard h2 { margin:0; font-size:clamp(27px,3.2vw,42px); line-height:1.2; font-weight:800; color:#1d1a24; }
+.why-parent-dashboard h2 span { color:#7132dc; }
+.why-parent-benefits { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin:18px auto 16px; }
+.why-parent-benefits span { padding:8px 14px; border-radius:25px; background:#fff; color:#24202c; font-size:12px; font-weight:600; }
+.why-parent-laptop { position:relative; width:min(100%,720px); margin:0 auto; line-height:0; }
+.why-parent-screen { position:absolute; z-index:0; left:17%; top:14%; width:81%; height:73%; overflow:hidden; background:white; }
+.why-parent-screen img { width:100%; height:100%; object-fit:cover; object-position:top center; }
+.why-parent-frame { position:relative; z-index:1; display:block; width:100%; height:auto; }
+.landing-page[data-theme="dark"] .why-parent-dashboard { background:#25212c; }
+.landing-page[data-theme="dark"] .why-parent-dashboard h2 { color:#f8f5fc; }
+@media (prefers-reduced-motion:no-preference) { .landing-page[data-scroll-craft="ready"] .why-parent-dashboard { box-shadow:0 -14px 26px -20px #43206b40; } }
+@media(max-width:600px) { .why-parent-dashboard { padding:28px 12px 8px; border-radius:20px; }.why-parent-benefits {gap:6px;margin:14px auto}.why-parent-benefits span {font-size:10px;padding:7px 10px}.why-parent-laptop {width:115%;margin-inline:-7.5%}.why-parent-screen {top:5%;height:72%} }
+
+.why-parent-screen { z-index: 2; left: 17.2%; top: 14.4%; width: 80.5%; height: 72%; border-radius: 3px 3px 0 0; }
+.why-parent-screen img { object-fit: cover; object-position: center top; }
+.why-parent-frame { z-index: 3; pointer-events:none; }
+
+
+.why-parent-dashboard .parent-laptop-screen { top:16%; right:19%; bottom:27%; left:18%; z-index:3; overflow:hidden; background:#fff; }
+.why-parent-dashboard .parent-laptop-frame { position:absolute; z-index:2; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none; mix-blend-mode:multiply; }
+.why-parent-dashboard .parent-laptop-screen img {display:block;width:100%;height:100%;object-fit:fill;}
+
+
+.why-parent-dashboard .parent-laptop-screen { border:0 !important; outline:0 !important; box-shadow:none !important; border-radius:clamp(4px,.8vw,11px) clamp(4px,.8vw,11px) 0 0; }
+
+
+.why-parent-dashboard .parent-laptop-screen { background:#fff !important; border:0 !important; outline:0 !important; box-shadow:none !important; border-radius:0 !important; }
+.why-parent-dashboard .parent-laptop-screen img { border:0 !important; outline:0 !important; box-shadow:none !important; border-radius:0 !important; }
+
+
+.why-parent-dashboard .parent-laptop-screen { top:15.5% !important; right:18.5% !important; bottom:26.5% !important; left:17.5% !important; }
+
+
+.why-parent-dashboard .parent-laptop-screen { top:16% !important; right:19% !important; bottom:27% !important; left:18% !important; border-radius:0 !important; }
+
+
+.why-parent-dashboard .parent-laptop-screen { border-radius:clamp(12px,1.5vw,20px) clamp(12px,1.5vw,20px) 0 0 !important; overflow:hidden; }
+
+
+
+
+
+.why-parent-dashboard { background:#f5f4f8; border-radius:28px; overflow:hidden; }
+.why-parent-dashboard .parent-conversation { background:#f5f4f8; padding:36px 20px 12px; }
+.why-parent-dashboard .parent-conversation-header h2 { max-width:900px; margin-inline:auto; font-size:clamp(28px,3vw,40px); line-height:1.2; }
+.why-parent-dashboard .parent-conversation-eyebrow { margin-bottom:10px; color:#7132d5; font-size:12px; font-weight:800; }
+.why-parent-dashboard .why-parent-benefits { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin:16px auto 12px; }
+.why-parent-dashboard .why-parent-benefits span { padding:7px 13px; border-radius:24px; background:#fff; color:#24202c; font-size:11px; font-weight:600; }
+.why-parent-dashboard .parent-conversation-devices { width:min(100%,900px); margin:16px auto 0; }
+@media(max-width:700px) { .why-parent-dashboard .parent-conversation { padding:28px 12px 8px; }.why-parent-dashboard .parent-conversation-devices { width:min(100%,900px); margin:14px auto 0; } }
+
+
+.why-parent-dashboard .parent-conversation-header { width:100%; margin-inline:auto; text-align:center; }
+.why-parent-dashboard .parent-conversation-header h2 { text-align:center; }
+.why-parent-dashboard .why-parent-benefits { justify-content:center; margin-inline:auto; }
+
+
+.why-parent-dashboard .parent-conversation-devices { margin-top:4px; }
+
+
+.why-parent-dashboard .parent-conversation { padding-top:24px; padding-bottom:0; }
+.why-parent-dashboard .parent-conversation-devices { margin-top:0; }
+.why-parent-dashboard .parent-conversation-header { margin-bottom:0; }
+
+
+.why-parent-dashboard .parent-conversation { padding-top:12px; padding-bottom:0; }
+.why-parent-dashboard .parent-conversation-devices { margin-top:0; margin-bottom:0; }
+.why-parent-dashboard .parent-conversation-inner { margin-bottom:0; }
+
+
+.why-parent-dashboard .parent-conversation-devices { margin-top:-22px !important; margin-bottom:-30px !important; }
+.why-parent-dashboard .parent-conversation { padding-top:8px !important; padding-bottom:0 !important; }
+
+
+.why-parent-dashboard .parent-conversation-devices { margin-top:-32px !important; margin-bottom:-40px !important; }
+
+
+@media (prefers-reduced-motion:no-preference) { .why-choose-page[data-scroll-craft=ready] .landing-fold { --fold-rate:.54; --fold-depth:min(38svh,340px,var(--fold-next-height,0px)); } }
+
+
+.landing-home[data-theme=dark] .why-parent-dashboard,.landing-home[data-theme=dark] .why-parent-dashboard .parent-conversation { background:var(--landing-surface); }
+.landing-home[data-theme=dark] .why-parent-dashboard .parent-conversation-header h2 { color:var(--landing-ink); }
+.landing-home[data-theme=dark] .why-parent-dashboard .why-parent-benefits span { background:#342742; color:var(--landing-ink); }
+
