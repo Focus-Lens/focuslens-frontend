@@ -57,7 +57,10 @@
 .feature-lock::before,.feature-lock::after { top:22%; width:29%; }
 
 
-.why-feature-grid { grid-auto-rows: auto; align-items: stretch; }`n.why-feature-card { height: auto; display: block; }`n.why-feature-art { flex: initial; }`n.feature-2 .why-feature-art,.feature-3 .why-feature-art,.feature-4 .why-feature-art { height: clamp(175px, 19vw, 225px); }
+.why-feature-grid { grid-auto-rows: auto; align-items: stretch; }
+.why-feature-card { height: auto; display: block; }
+.why-feature-art { flex: initial; }
+.feature-2 .why-feature-art,.feature-3 .why-feature-art,.feature-4 .why-feature-art { height: clamp(175px, 19vw, 225px); }
 
 
 .landing-home[data-theme=dark] .why-feature-gallery { background:var(--landing-canvas); color:var(--landing-ink); }
