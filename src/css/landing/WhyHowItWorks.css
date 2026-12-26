@@ -11,7 +11,7 @@
 .why-report-ui{width:66%;transform:rotate(1deg)}.why-report-ui b{font-size:11px}.why-report-ui em{float:right;color:#16964c;font-size:9px}.why-report-ui div{height:70px;display:flex;align-items:end;gap:8px;padding:12px 0}.why-report-ui i{flex:1;height:35%;background:#dfd0ff;border-radius:6px}.why-report-ui i:nth-child(2){height:50%}.why-report-ui i:nth-child(3){height:48%}.why-report-ui i:nth-child(4){height:70%;background:#8a4cf0}.why-report-ui i:nth-child(5){height:100%;background:#b5ec20}.why-report-ui>span{display:block;background:#f1eaff;padding:8px;border-radius:10px;font-size:9px}
 .why-how-card h3{font-size:18px;margin:0 0 8px}.why-how-card>p{font-size:13px;color:#777181;line-height:1.5;margin:0 auto;max-width:280px}
 @media(prefers-reduced-motion:no-preference){.landing-page[data-scroll-craft="ready"] .why-how-card{translate:0 calc((1 - clamp(0,var(--sc-p,.5),1))*24px)}.why-how-card:hover{transform:translateY(-5px);box-shadow:0 16px 28px #43206b20}}
-@media(max-width:700px){.why-how-grid{grid-template-columns:1fr;max-width:440px}.why-how-track{width:calc(100% - 80px)}.why-how-art{height:190px}}
+@media(max-width:700px){.why-how-grid{grid-template-columns:1fr;max-width:440px}.why-how-card:last-child{grid-column:1;width:100%}.why-how-track{width:calc(100% - 80px)}.why-how-art{height:190px}}
 
 .landing-home[data-theme=dark] .why-how { background:var(--landing-canvas); color:var(--landing-ink); }
 .landing-home[data-theme=dark] .why-how-card { background:var(--landing-surface); border-color:#463653; }
@@ -23,6 +23,7 @@
 .landing-home[data-theme=dark] .why-how-art .why-session-ui strong,.landing-home[data-theme=dark] .why-how-art .why-support-ui>span:first-of-type { color:#fff !important; }
 .landing-home[data-theme=dark] .why-how-art .why-support-ui p,.landing-home[data-theme=dark] .why-how-art .why-report-ui small { color:#70677c !important; }
 .landing-home[data-theme=dark] .why-how-art .why-session-ui div span,.landing-home[data-theme=dark] .why-how-art .why-support-ui>span:not(:first-of-type) { color:#211a2b !important; }
+.landing-home[data-theme=dark] .why-how-art .why-session-ui div span:first-child { color:#fff !important; }
 
 
 @media (max-width:900px) { .why-how-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; } .why-how-card:last-child { grid-column:1/-1; width:calc(50% - 7px); justify-self:center; } .why-how-track { width:calc(100% - 100px); } }

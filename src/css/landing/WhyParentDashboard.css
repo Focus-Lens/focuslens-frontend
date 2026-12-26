@@ -84,3 +84,8 @@
 .landing-home[data-theme=dark] .why-parent-dashboard .parent-conversation-header h2 { color:var(--landing-ink); }
 .landing-home[data-theme=dark] .why-parent-dashboard .why-parent-benefits span { background:#342742; color:var(--landing-ink); }
 
+/* Give the parent dashboard room to stay in view during the layered scroll. */
+.why-parent-dashboard .parent-conversation { padding-top:30px !important; padding-bottom:32px !important; }
+.why-parent-dashboard .parent-conversation-devices { margin-top:16px !important; margin-bottom:0 !important; }
+.why-choose-page[data-scroll-craft=ready] .landing-fold.landing-fold--parents { --fold-rate:.38; --fold-depth:min(50svh,460px,var(--fold-next-height,0px)); }
+@media(max-width:700px) { .why-parent-dashboard .parent-conversation { padding-top:24px !important; padding-bottom:24px !important; } .why-parent-dashboard .parent-conversation-devices { margin-top:12px !important; } }

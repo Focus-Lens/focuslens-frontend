@@ -1,5 +1,5 @@
 import { useLandingLanguage } from "./landingLanguage";
-import { Lock, MessageSquare, Timer, FileText, Globe, Play, BarChart3, Star } from "lucide-react";
+import { Lock, MessageSquare, Timer, FileText, Image as ImageIcon, BarChart3, Star } from "lucide-react";
 import openEyesMascot from "../../assets/mascot/mascot-neutral.png";
 import attention from "../../assets/landing/blue-section/icon-learning-checks.png";
 import micro from "../../assets/landing/blue-section/icon-session-summaries.png";
@@ -15,9 +15,9 @@ const items = [
   ["Attention Tracking", "See when you’re focused and where you drift, with a focus score for every session.", attention, "purple"],
   ["AI Micro-Challenges", "Quick questions and summaries that test real understanding.", micro, "lavender"],
   ["Adaptive Support", "Simpler explanations when you struggle, and nudges to refocus.", adaptive, "lavender"],
-  ["Focus Lock", "Lock your session and choose which apps stay available.", lock, "lime"],
+  ["Focus Lock", "Lock all apps during your study session.", lock, "lime"],
   ["Smart Breaks", "Rest when your attention says you need it.", breaks, "lavender"],
-  ["Study Your Way", "PDFs, educational websites, and video lectures.", study, "lime"],
+  ["Study Your Way", "PDFs and images.", study, "lime"],
   ["Session Reports", "Your focus score, strengths, and what to improve.", reports, "lavender"],
   ["Stay Motivated", "Simple rewards that build consistent study habits.", motivated, "lime"],
 ];
@@ -38,7 +38,7 @@ export default function WhyFeatureGallery() {
                 : index === 1 ? <><span className="feature-got-it">✓ Got it</span><div className="feature-quiz"><b>What did this paragraph explain?</b><span>A · The main idea</span><span>B · An example</span><span>C · Not sure yet</span></div></>
                 : index === 3 ? <div className="feature-lock"><span>PDF reader ✓</span><b><Lock size={34}/></b><span>Browser ✓</span><small>Social apps · Locked</small></div>
                 : index === 4 ? <div className="feature-timer"><div>05:00<small>Short break</small></div></div>
-                : index === 5 ? <div className="feature-modes"><span><FileText/><small>PDF</small></span><span><Globe/><small>Website</small></span><span><Play/><small>Video</small></span></div>
+                : index === 5 ? <div className="feature-modes"><span><FileText/><small>PDF</small></span><span><ImageIcon/><small>Image</small></span></div>
                 : index === 6 ? <div className="feature-report"><b>Session report</b><div><i/><i/><i/><i/><i/></div><small>Progress over time · Premium &amp;<br/> Family</small></div>
                 : index === 2 || index === 7 ? null : <img src={image} alt="" loading="lazy" />}
               {index === 2 && <div className="feature-chat"><b>I don't get this part.</b><span>Let's make it simpler, one step at a time.</span><img src={image} alt="" loading="lazy" /></div>}

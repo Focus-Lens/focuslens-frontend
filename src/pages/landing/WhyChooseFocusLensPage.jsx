@@ -28,7 +28,7 @@ export default function WhyChooseFocusLensPage() {
       <div className="landing-fold" data-sc-act="flow"><WhyFocusComparison /></div>
       <div className="landing-fold" data-sc-act="flow"><LandingPricingSection /></div>
       <div className="landing-fold" data-sc-act="flow"><WhyFeatureGallery /></div>
-      <div className="landing-fold" data-sc-act="flow"><WhyParentDashboard /></div>
+      <div className="landing-fold landing-fold--parents" data-sc-act="flow"><WhyParentDashboard /></div>
       <div className="landing-fold" data-sc-act="flow"><WhyHowItWorks /></div>
       <div className="landing-fold"><LandingFinalCtaSection /></div>
       <LandingFooter />
